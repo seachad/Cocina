@@ -38,3 +38,7 @@ La ampliación al horno incluye lubina, merluza, bacalao, salmón, trucha, pollo
 La sección `#especias`, enlazada desde la portada, agrupa 32 recomendaciones en carnes, aves, pescados, sopas, verduras, legumbres, arroces/pasta y postres. Cada ficha incluye el porqué, una dosis inicial para cuatro raciones y el momento de incorporación. Distingue hierbas y mezclas, enlaza recetas del catálogo y ofrece fuentes culinarias para ampliar. Sus datos están en `especias.js`.
 
 El buscador reconoce equivalencias culinarias explícitas (por ejemplo, carrillada/carrillera, patata/papa, boniato/batata y lubina/róbalo), incluyendo plurales y tildes, y mantiene los filtros seleccionados. Las equivalencias están definidas en `catalogo.js`; no se reemplaza un corte concreto por todas las recetas de su carne.
+
+## Procedimiento común de Games
+
+Para regularizar el despliegue, publicar cambios o incorporar aplicaciones nuevas, seguir el [procedimiento común de Games](https://github.com/seachad/Cocina/blob/main/docs/CLOUDFLARE_GAMES.md). Incluye el inventario de los cinco sitios, credenciales por repositorio, plantilla de publicación, alta de proyectos, comprobaciones funcionales y recuperación. Un flujo correcto debe haber ejecutado la publicación; un paso omitido no acredita un despliegue.
