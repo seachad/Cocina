@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const R=require('../recetas.js'),N=require('../nucleo.js'),C=require('../catalogo.js');
-test('128 recetas únicas con clasificación y calorías completas',()=>{
- assert.equal(R.length,128);assert.equal(new Set(R.map(r=>r.id)).size,128);
+test('129 recetas únicas con clasificación y calorías completas',()=>{
+ assert.equal(R.length,129);assert.equal(new Set(R.map(r=>r.id)).size,129);
  for(const r of R){
   assert.deepEqual(N.validarReceta(r),[],r.id);
   for(const k of Object.keys(C.categorias))assert.ok(C.valores(r,k).every(v=>typeof v==='string'&&v.length),r.id+': '+k);
@@ -22,7 +22,7 @@ test('filtros OR dentro de categoría y AND entre categorías, sin tildes',()=>{
  assert.deepEqual(R.filter(r=>C.coincide(r,filtros)).map(r=>r.nombre).sort(),['Bacalao con pimientos','Botillo con repollo','Trucha al horno con pimientos'].sort());
  assert.ok(R.filter(r=>C.coincide(r,{},'JUDIA')).length>0);
  assert.equal(R.filter(r=>C.coincide(r,{dieta:['Vegano'],principal:['Carne']})).length,0);
- assert.equal(R.filter(r=>C.coincide(r,{})).length,128);
+ assert.equal(R.filter(r=>C.coincide(r,{})).length,129);
 });
 test('frase explica todas las selecciones y el texto',()=>{
  const frase=C.frase({principal:['Pescado','Carne'],salud:['Equilibrado'],eventos:['Navidad']},'limón');
@@ -65,7 +65,7 @@ test('singulares y plurales encuentran las mismas recetas',()=>{
 });
 
 test('20 recetas nuevas al horno con instrucciones y nutrición completas',()=>{
- const nuevas=require('../recetas-extra.js').slice(100);
+ const nuevas=require('../recetas-extra.js').slice(100,120);
  assert.equal(nuevas.length,20);
  for(const r of nuevas){
   assert.match(r.nombre,/horno/);
@@ -86,4 +86,22 @@ test('guía de especias: grupos, explicaciones, dosis y recetas enlazadas',()=>{
   assert.equal(g.especias.length,4);
   for(const e of g.especias){assert.equal(e.length,4);assert.ok(e.every(t=>typeof t==='string'&&t.trim().length>0));}
  }
+});
+
+test('sinónimos culinarios, plurales y tildes encuentran los mismos platos',()=>{
+ const buscar=q=>R.filter(r=>C.coincide(r,{},q)).map(r=>r.id);
+ for(const grupo of [['carrillada','carrilladas','carrillera','carrilleras'],['lubina','róbalo','róbalos'],['patata','papas'],['boniato','batatas'],['guisante','arvejas'],['alubia','frijoles'],['melocotón','duraznos']]){
+  assert.ok(buscar(grupo[0]).length>0,grupo[0]);
+  for(const consulta of grupo.slice(1))assert.deepEqual(buscar(consulta),buscar(grupo[0]),consulta);
+ }
+ assert.deepEqual(buscar('carrillada de cerdo'),['carrilleras-de-cerdo-guisadas']);
+ assert.deepEqual(buscar('carrilladas de puerco'),['carrilleras-de-cerdo-guisadas']);
+});
+
+test('los sinónimos respetan filtros y no inventan equivalencias de cortes',()=>{
+ const carrilleras=R.find(r=>r.id==='carrilleras-de-cerdo-guisadas');
+ assert.equal(C.coincide(carrilleras,{dieta:['Vegano']},'carrillada'),false);
+ assert.equal(C.coincide(carrilleras,{principal:['Carne']},'carrilladas'),true);
+ assert.equal(C.coincide(R.find(r=>r.id==='solomillo-de-cerdo-al-horno'),{},'carrillada'),false);
+ assert.equal(C.coincide(R.find(r=>r.id==='judias-verdes-con-tomate'),{},'frijoles'),false);
 });

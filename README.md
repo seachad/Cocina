@@ -21,7 +21,7 @@ El proyecto utiliza fuentes de Google y jsPDF desde un CDN; esas funciones requi
 
 ## Catálogo y menús (28/11/2026)
 
-El catálogo contiene 128 recetas: las 8 originales, la ampliación de 100 (35 entrantes, 40 principales y 25 postres) y otras 20 al horno (5 entrantes y 15 principales). Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
+El catálogo contiene 129 recetas: las 8 originales, la ampliación de 100 (35 entrantes, 40 principales y 25 postres) otras 20 al horno (5 entrantes y 15 principales) y carrilleras de cerdo guisadas. Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
 
 `catalogo.js` contiene búsqueda, clasificación temporal, frase explicativa y generación de menús. Las etiquetas se alternan con botones accesibles: OR dentro de cada categoría y AND entre categorías. La búsqueda textual ignora tildes y mayúsculas. Se muestran 18 resultados inicialmente, ampliables sin perder filtros.
 
@@ -29,10 +29,12 @@ El menú combina entrante, principal y postre y suma energía y tiempo secuencia
 
 Las calorías son orientativas por ración, no valores analíticos ni consejo médico. Las nuevas recetas suman cantidades comestibles con una tabla genérica editable en `recetas-extra.js`, incluyendo todo el aceite y redondeando a 10 kcal. Se explicitan los factores para conchas y huesos. Las ocho recetas anteriores usan estimaciones editoriales. El perfil Equilibrado/Moderado/Ocasional es editorial y sus criterios se muestran en la interfaz, con referencia a las recomendaciones generales de AESAN, sin atribuirle la evaluación de las recetas. País/región indican tradición o inspiración, y las ocasiones son sugerencias.
 
-Validación: comprobación de sintaxis, 41 pruebas automáticas y generación de archivos públicos. La comprobación visual no pudo completarse: el control del navegador se detuvo al no poder verificar la URL de la ventana de Windows.
+Validación: comprobación de sintaxis, 43 pruebas automáticas y generación de archivos públicos. La comprobación visual no pudo completarse: el control del navegador se detuvo al no poder verificar la URL de la ventana de Windows.
 
 La ampliación al horno incluye lubina, merluza, bacalao, salmón, trucha, pollo, pavo, conejo, solomillo, albóndigas y opciones vegetales. La búsqueda compara palabras normalizadas y sus variantes de plural (-s, -es y -ces/-z), manteniendo la combinación de etiquetas y la frase explicativa.
 
 ## Especias
 
 La sección `#especias`, enlazada desde la portada, agrupa 32 recomendaciones en carnes, aves, pescados, sopas, verduras, legumbres, arroces/pasta y postres. Cada ficha incluye el porqué, una dosis inicial para cuatro raciones y el momento de incorporación. Distingue hierbas y mezclas, enlaza recetas del catálogo y ofrece fuentes culinarias para ampliar. Sus datos están en `especias.js`.
+
+El buscador reconoce equivalencias culinarias explícitas (por ejemplo, carrillada/carrillera, patata/papa, boniato/batata y lubina/róbalo), incluyendo plurales y tildes, y mantiene los filtros seleccionados. Las equivalencias están definidas en `catalogo.js`; no se reemplaza un corte concreto por todas las recetas de su carne.

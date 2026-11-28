@@ -13,12 +13,27 @@ function formas(palabra){
  return formas;
 }
 function palabras(texto){return normalizar(texto).match(/[a-z0-9]+/g)||[];}
+// Equivalencias culinarias concretas: no confundimos un corte con toda su carne
+// ni, por ejemplo, las judías verdes con las alubias.
+const sinonimos=[
+ ['carrillada','carrillera'], ['lubina','robalo'], ['patata','papa'],
+ ['boniato','batata'], ['guisante','arveja'], ['alubia','frijol','poroto'],
+ ['cacahuete','mani'], ['calabacin','zucchini'], ['cerdo','puerco'],
+ ['pavo','guajolote'], ['remolacha','betabel'], ['melocoton','durazno']
+];
+const equivalencias=new Map();
+sinonimos.forEach((grupo,i)=>grupo.forEach(p=>formas(normalizar(p)).forEach(f=>equivalencias.set(f,'sinonimo:'+i))));
+function terminos(p){
+ const resultado=formas(p);
+ for(const f of [...resultado])if(equivalencias.has(f))resultado.add(equivalencias.get(f));
+ return resultado;
+}
 function tiempo(r){const m=N.duracionTotal(r)/60;return m<=30?'Hasta 30 min':m<=60?'De 31 a 60 min':m<=120?'De 61 a 120 min':'Más de 120 min';}
 function valores(r,k){return k==='tiempo'?[tiempo(r)]:Array.isArray(r[k])?r[k]:[r[k]];}
 function coincide(r,filtros={},consulta=''){
  const texto=normalizar([r.nombre,r.subtitulo,...r.ingredientes.map(i=>i.nombre),...Object.keys(categorias).flatMap(k=>valores(r,k))].join(' '));
- const indice=new Set(palabras(texto).flatMap(p=>[...formas(p)]));
- return palabras(consulta).every(p=>[...formas(p)].some(f=>indice.has(f))) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
+ const indice=new Set(palabras(texto).flatMap(p=>[...terminos(p)]));
+ return palabras(consulta).every(p=>[...terminos(p)].some(f=>indice.has(f))) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
 }
 function frase(filtros={},consulta=''){
  const partes=[];
