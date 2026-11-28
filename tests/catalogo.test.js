@@ -75,3 +75,15 @@ test('20 recetas nuevas al horno con instrucciones y nutrición completas',()=>{
   assert.ok(r.kcalPorRacion>0,r.id);
  }
 });
+
+test('guía de especias: grupos, explicaciones, dosis y recetas enlazadas',()=>{
+ const grupos=require('../especias.js');
+ assert.equal(grupos.length,8);
+ assert.equal(new Set(grupos.map(g=>g.id)).size,grupos.length);
+ for(const id of ['carnes','pescados','sopas'])assert.ok(grupos.some(g=>g.id===id));
+ for(const g of grupos){
+  assert.ok(R.some(r=>r.id===g.receta),g.receta);
+  assert.equal(g.especias.length,4);
+  for(const e of g.especias){assert.equal(e.length,4);assert.ok(e.every(t=>typeof t==='string'&&t.trim().length>0));}
+ }
+});

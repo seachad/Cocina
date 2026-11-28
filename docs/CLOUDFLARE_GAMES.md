@@ -16,7 +16,7 @@ La tabla indica la configuración deseada; comprobar en la cuenta qué servicios
 ## Preparar un proyecto estático
 
 1. Crear el repositorio y elegir su visibilidad. Si debe ser privado, comprobar los permisos de colaboradores e integraciones. No incluir tokens ni datos privados en Git.
-2. Preparar un directorio de salida que contenga exclusivamente archivos públicos, incluido `index.html`. En Socarrat `npm run build` copia los seis archivos necesarios a `public/`.
+2. Preparar un directorio de salida que contenga exclusivamente archivos públicos, incluido `index.html`. En Socarrat `npm run build` copia los siete archivos necesarios a `public/`.
 3. Configurar `wrangler.toml` con un nombre de Worker único, `compatibility_date`, `[assets]` y el dominio exacto:
 
    ```toml

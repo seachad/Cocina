@@ -4,7 +4,7 @@ import { copyFile, mkdir, readdir } from 'node:fs/promises';
 // Copy only public assets; do not publish tests or project documentation.
 const output = new URL('../public/', import.meta.url);
 const root = new URL('../', import.meta.url);
-const assets = ['index.html', 'recetas.js', 'recetas-extra.js', 'nucleo.js', 'catalogo.js', 'app.js'];
+const assets = ['index.html', 'recetas.js', 'recetas-extra.js', 'nucleo.js', 'catalogo.js', 'especias.js', 'app.js'];
 await mkdir(output, { recursive: true });
 for (const entry of await readdir(output, { withFileTypes: true })) {
   if (!assets.includes(entry.name) || !entry.isFile()) {

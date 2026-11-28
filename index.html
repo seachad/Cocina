@@ -93,6 +93,23 @@ svg { max-width:100%; }
 .chip-manual { background:rgba(169,191,200,.12); color:var(--niebla); }
 
 /* ---------- Portada ---------- */
+.acceso-especias { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; padding:24px; margin:28px 0; border:1px solid var(--azafran); border-radius:var(--radio-m); background:var(--mar-800); }
+.acceso-especias h2, .guia-especias h1, .guia-especias h2, .guia-especias h3 { font-family:var(--fuente-display); font-weight:400; }
+.acceso-especias h2 { color:var(--azafran-claro); }
+.guia-especias { padding-top:24px; }
+.guia-especias h1 { color:var(--azafran); font-size:var(--t-h1); }
+.guia-especias header p { max-width:65ch; margin:12px 0; }
+.guia-especias nav { margin:24px 0; }
+.guia-especias nav a { text-decoration:none; display:inline-flex; align-items:center; }
+.consejo-especias { margin:24px 0; }
+.consejo-especias p { margin-top:12px; }
+.grupo-especias { padding:28px 0; scroll-margin-top:20px; }
+.grupo-especias h2 { color:var(--azafran-claro); font-size:var(--t-h2); }
+.grupo-especias h3 { font-size:24px; }
+.grupo-especias dl { margin:0; }
+.grupo-especias dt { font-weight:700; font-size:16px; color:var(--azafran-claro); margin-top:16px; }
+.grupo-especias dd { margin:6px 0 0; font-size:18px; }
+.grupo-especias .tarjeta:hover, .grupo-especias .tarjeta:active { transform:none; }
 .filtros, .menu-panel, .nota-nutricion { background:var(--mar-800); border:1px solid var(--mar-500); border-radius:var(--radio-m); padding:20px; margin:20px 0; }
 .filtros h2 { font-family:var(--fuente-display); font-weight:400; }
 .filtros p, .menu-panel p, .nota-nutricion p { margin:12px 0; }
@@ -328,4 +345,5 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 <script defer src="recetas.js"></script>
 <script defer src="nucleo.js"></script>
 <script defer src="catalogo.js"></script>
+<script defer src="especias.js"></script>
 <script defer src="app.js"></script>

@@ -107,14 +107,26 @@
     if (!$('cocina').hidden) cerrarCocina(true);
     limpiarRefresco();
     let r = null;
-    if (token !== 'inicio') {
+    if (token !== 'inicio' && token !== 'especias') {
       r = RECETAS.find((x) => x.id === token) || null;
       if (!r) { location.replace('#inicio'); return; }
     }
     window.scrollTo(0, 0);
-    if (r) { renderReceta(r); document.title = r.nombre + ' · Socarrat'; }
+    if (token === 'especias') { renderEspecias(); document.title = 'Especias · Socarrat'; }
+    else if (r) { renderReceta(r); document.title = r.nombre + ' · Socarrat'; }
     else { renderInicio(); document.title = 'Recetario Socarrat'; }
     try { $('app').focus({ preventScroll: true }); } catch (e) { /* ignorar */ }
+  }
+
+  function renderEspecias() {
+    $('app').onclick=null;
+    const grupos=window.GUIA_ESPECIAS;
+    $('app').innerHTML='<div class="vista contenedor guia-especias"><a class="volver" href="#inicio">‹ Recetas</a><header><p class="etiqueta">La despensa de Socarrat</p><h1>Especias</h1><p>Qué le va bien a cada plato, por qué combina y cómo usarlo.</p><p>Incluimos también hierbas aromáticas y mezclas, indicadas en cada ficha. Son ideas para probar, no reglas cerradas.</p></header>'+
+    '<nav class="chips" aria-label="Grupos de alimentos">'+grupos.map(g=>'<a class="chip tag" href="#especias" data-grupo="'+esc(g.id)+'">'+esc(g.nombre)+'</a>').join('')+'</nav>'+
+    '<aside class="panel consejo-especias"><h2>Empieza con poco</h2><p>Las cantidades son un punto de partida para <strong>4 raciones</strong>. Elige una o dos recomendaciones por plato; no sumes todas las dosis. Prueba antes de añadir más: la frescura y la molienda cambian la intensidad.</p><p>Las especias molidas se queman con facilidad: caliéntalas brevemente a fuego suave y añade líquido. Las hierbas frescas delicadas suelen lucir más al final. Guarda los botes cerrados, lejos de luz, humedad y calor.</p></aside>'+
+    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta"><h3>'+esc(e[0])+'</h3><dl><dt>Por qué le va bien</dt><dd>'+esc(e[1])+'</dd><dt>Cantidad para empezar</dt><dd>'+esc(e[2])+'</dd><dt>Cuándo añadirla</dt><dd>'+esc(e[3])+'</dd></dl></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
+    '<footer class="pie"><p>Guía culinaria de Socarrat. Combinaciones sugeridas y dosis orientativas.</p><p>Para ampliar: <a href="https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/herbs-spices-what-goes-with-what-food/" target="_blank" rel="noopener">combinaciones de hierbas y especias · Universidad de Delaware</a> · <a href="https://www.bbcgoodfood.com/howto/guide/how-use-storecupboard-spices" target="_blank" rel="noopener">cómo cocinar con especias · Good Food</a></p><a href="#inicio">Volver al recetario</a></footer></div>';
+    $('app').onclick=(e)=>{const enlace=e.target.closest('[data-grupo]');if(!enlace)return;e.preventDefault();const destino=$('especias-'+enlace.dataset.grupo);destino.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'});destino.focus({preventScroll:true});};
   }
 
   // ---------- Catálogo, etiquetas y menús ----------
@@ -145,6 +157,7 @@
       return '<details class="faceta"><summary>'+esc(nombre)+'</summary><div class="chips">'+valores.map(v=>'<button type="button" class="chip tag" data-categoria="'+k+'" data-valor="'+esc(v)+'" aria-pressed="false">'+esc(v)+'</button>').join('')+'</div></details>';
     }).join('');
     $('app').innerHTML='<div class="vista contenedor"><header class="heroe">'+svgHeroe()+'<h1 class="titulo-marca">Socarrat</h1><p class="lema">Recetas de las de antes, con horas, paso a paso y en voz alta.</p></header>'+
+      '<aside class="acceso-especias"><div><h2>Especias</h2><p>Para carnes, pescados, sopas y mucho más: qué usar y por qué.</p></div><a class="btn btn-sec" href="#especias">Explorar especias</a></aside>'+
       '<section class="buscador" aria-label="Buscar recetas"><label for="buscar-receta">¿Qué te apetece cocinar?</label><input id="buscar-receta" type="search" placeholder="Receta, ingrediente, país, ocasión…" autocomplete="off" aria-controls="lista-recetas" value="'+esc(consulta)+'"></section>'+
       '<section class="filtros" aria-label="Filtrar por etiquetas"><h2>Encuentra tu receta</h2><p>Activa o desactiva etiquetas. En cada grupo se combinan con «o»; entre grupos, con «y».</p><div class="facetas">'+facetas+'</div><div id="filtros-activos" class="chips"></div><button id="limpiar-filtros" class="btn btn-sec" type="button">Limpiar búsqueda</button><p id="frase-busqueda" class="frase-busqueda" role="status" aria-live="polite"></p></section>'+
       '<details class="menu-panel"><summary>Construye tu menú</summary><p>Entrante + plato principal + postre para una persona. Usa los filtros de país, región, ocasión, dificultad, tiempo y salud. El texto, ingrediente y tipo de plato solo filtran el catálogo.</p><p>Vegano excluye productos animales; vegetariano admite también recetas veganas; pescetariano admite ambas. Carnívoro elige un principal con carne y permite entrantes y postres sin carne. El tiempo seleccionado se aplica a cada plato.</p><button id="generar-menu" class="btn" type="button">Generar menú</button><div id="menu-resultado" aria-live="polite"></div></details>'+
