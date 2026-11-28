@@ -1,0 +1,53 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const R=require('../recetas.js'),N=require('../nucleo.js'),C=require('../catalogo.js');
+test('108 recetas únicas con clasificación y calorías completas',()=>{
+ assert.equal(R.length,108);assert.equal(new Set(R.map(r=>r.id)).size,108);
+ for(const r of R){
+  assert.deepEqual(N.validarReceta(r),[],r.id);
+  for(const k of Object.keys(C.categorias))assert.ok(C.valores(r,k).every(v=>typeof v==='string'&&v.length),r.id+': '+k);
+  assert.ok(Number.isFinite(r.kcalPorRacion)&&r.kcalPorRacion>0,r.id);
+  assert.ok(['Entrante','Principal','Postre'].includes(r.tipo));
+ }
+});
+test('energía de recetas nuevas corresponde a la suma por ración',()=>{
+ for(const r of require('../recetas-extra.js')){
+  const kcal=r.ingredientes.filter(i=>i.cantidad!==null).reduce((sum,i)=>sum+i.gramosComestiblesBase*i.kcalPor100g/100,0);
+  assert.equal(r.kcalPorRacion,Math.round(kcal/r.racionesBase/10)*10,r.id);
+  for(const i of r.ingredientes.filter(i=>i.cantidad!==null))assert.equal(N.escalarValor(i,4,4),i.cantidad,r.id+': '+i.nombre);
+ }
+});
+test('filtros OR dentro de categoría y AND entre categorías, sin tildes',()=>{
+ const filtros={principal:['Pescado','Carne'],pais:['España'],region:['Bierzo']};
+ assert.deepEqual(R.filter(r=>C.coincide(r,filtros)).map(r=>r.nombre).sort(),['Bacalao con pimientos','Botillo con repollo','Trucha al horno con pimientos'].sort());
+ assert.ok(R.filter(r=>C.coincide(r,{},'JUDIA')).length>0);
+ assert.equal(R.filter(r=>C.coincide(r,{dieta:['Vegano'],principal:['Carne']})).length,0);
+ assert.equal(R.filter(r=>C.coincide(r,{})).length,108);
+});
+test('frase explica todas las selecciones y el texto',()=>{
+ const frase=C.frase({principal:['Pescado','Carne'],salud:['Equilibrado'],eventos:['Navidad']},'limón');
+ for(const texto of ['Pescado o Carne','Equilibrado','Navidad','limón'])assert.ok(frase.includes(texto));
+ assert.equal(C.frase({}),'Estás viendo todas las recetas.');
+});
+test('menú completo, calorías sumadas, restricciones y falta de opciones',()=>{
+ for(const dieta of ['Vegano','Vegetariano','Pescetariano','Carnívoro']){
+  const menu=C.menu(R,{dieta:[dieta]},()=>0);
+  assert.equal(menu.platos.length,3);assert.deepEqual(menu.platos.map(r=>r.tipo),['Entrante','Principal','Postre']);
+  assert.equal(menu.kcal,menu.platos.reduce((sum,r)=>sum+r.kcalPorRacion,0));
+  if(dieta==='Vegano')assert.ok(menu.platos.every(r=>r.dieta==='Vegano'));
+  if(dieta==='Vegetariano')assert.ok(menu.platos.every(r=>['Vegano','Vegetariano'].includes(r.dieta)));
+  if(dieta==='Pescetariano')assert.ok(menu.platos.every(r=>r.dieta!=='Carnívoro'));
+  if(dieta==='Carnívoro')assert.equal(menu.platos[1].dieta,'Carnívoro');
+ }
+ const imposible=C.menu(R,{pais:['Grecia'],eventos:['Halloween']});
+ assert.deepEqual(imposible.platos,[]);assert.equal(imposible.faltan.length,3);assert.equal(imposible.kcal,0);
+ const bierzo=C.menu(R,{region:['Bierzo']},()=>0);
+ assert.equal(bierzo.platos.length,3);assert.ok(bierzo.platos.every(r=>r.region==='Bierzo'));
+});
+test('tiempos incluyen enfriado y límites no se solapan',()=>{
+ for(const [segundos,esperado] of [[1800,'Hasta 30 min'],[1801,'De 31 a 60 min'],[3600,'De 31 a 60 min'],[3601,'De 61 a 120 min'],[7201,'Más de 120 min']])assert.equal(C.tiempo({pasos:[{duracionSeg:segundos}]}),esperado);
+ const flan=R.find(r=>r.id==='flan-de-huevo');assert.ok(N.duracionTotal(flan)>180*60);
+});
+test('recetas veganas no contienen ingredientes animales conocidos',()=>{
+ for(const r of R.filter(r=>r.dieta==='Vegano'))for(const i of r.ingredientes)assert.ok(!/\b(?:huevo|mantequilla|jamón|pollo|ternera|pescado|queso|yogur|miel)\b/.test(i.nombre.replace('sin huevo','')),r.id+': '+i.nombre);
+});

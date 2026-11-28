@@ -81,7 +81,22 @@
     }
     return '<svg viewBox="0 0 200 200" ' + (extra || '') + ' aria-hidden="true"><path d="M28 106H10V125H32M172 106H190V125H168" fill="none" stroke="#A9BFC8" stroke-width="7" stroke-linejoin="round"/><path d="M28 104Q28 169 100 170Q172 169 172 104" fill="#1C1917" stroke="#3A332E" stroke-width="4"/><ellipse cx="100" cy="104" rx="73" ry="43" fill="' + (paella ? '#9D641D' : '#98512D') + '" stroke="#3A332E" stroke-width="5"/>' + ingredientes + '<path d="M64 90l20 10M115 119l22-12" stroke="' + (paella ? '#A7B84A' : '#E2492F') + '" stroke-width="12" stroke-linecap="round"/><g class="vapor"><path d="M70 57Q58 45 70 30"/><path d="M100 52Q88 40 100 25"/><path d="M130 57Q118 45 130 30"/></g></svg>';
   }
-  const ILUSTRACIONES = { bogavante: svgBogavante, cocido: (extra) => svgGuiso('cocido', extra), paella: (extra) => svgGuiso('paella', extra), fabada: (extra) => svgGuiso('fabada', extra) };
+  /**
+   * Dibuja una fuente de pescado o carne. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {string} tipo - Plato que determina la ilustración.
+   * @param {string} extra - Atributos adicionales del SVG.
+   * @returns {string} Ilustración SVG.
+   >>> svgAsado('rodaballo', '')
+   */
+  function svgAsado(tipo, extra) {
+    const pescado = tipo === 'rodaballo';
+    const plato = pescado
+      ? '<path d="M35 105 Q63 53 137 88 L164 69 L158 103 L164 136 L137 119 Q64 153 35 105Z" fill="#D5CBB2" stroke="#A99C81" stroke-width="4"/><circle cx="57" cy="100" r="4" fill="#071722"/><path d="M84 84 Q104 104 84 125 M103 80 Q123 104 103 128" fill="none" stroke="#A99C81" stroke-width="3"/>'
+      : '<path d="M51 122 Q35 109 48 83 Q62 57 107 70 Q132 77 137 97 Q140 116 117 129 Q81 144 51 122Z" fill="#C87535" stroke="#98512D" stroke-width="4"/><path d="M127 98 L153 93 L159 85 M152 93 L161 100" fill="none" stroke="#EAD8B4" stroke-width="9" stroke-linecap="round"/><path d="M62 91 Q75 79 94 82" fill="none" stroke="#F0AD61" stroke-width="5" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 200 200" ' + (extra || '') + ' aria-hidden="true"><ellipse cx="100" cy="112" rx="87" ry="58" fill="#D8E1DA" stroke="#A9BFC8" stroke-width="4"/><ellipse cx="100" cy="112" rx="75" ry="47" fill="#F3E5C4"/><g fill="#E6B650"><ellipse cx="55" cy="139" rx="15" ry="8"/><ellipse cx="145" cy="128" rx="15" ry="8"/><ellipse cx="121" cy="147" rx="13" ry="7"/></g>' + plato + '<path d="M46 67 Q55 52 65 66 M144 145 Q152 132 163 143" fill="none" stroke="#A7B84A" stroke-width="6" stroke-linecap="round"/></svg>';
+  }
+  function svgPostre(extra) { return '<svg viewBox="0 0 200 200" '+(extra||'')+' aria-hidden="true"><ellipse cx="100" cy="155" rx="80" ry="18" fill="#A9BFC8"/><path d="M40 140V92L150 60L161 139Z" fill="#D9AF6D" stroke="#98512D" stroke-width="4"/><path d="M40 92L150 60L161 93L47 117Z" fill="#EEE0B9"/><path d="M40 128L160 112" stroke="#E2492F" stroke-width="9"/><circle cx="115" cy="72" r="13" fill="#E2492F"/><path d="M115 61Q124 44 132 51" fill="none" stroke="#A7B84A" stroke-width="5"/></svg>'; }
+  const ILUSTRACIONES = { bogavante: svgBogavante, cocido: (extra) => svgGuiso('cocido', extra), paella: (extra) => svgGuiso('paella', extra), fabada: (extra) => svgGuiso('fabada', extra), verdura: (extra) => svgGuiso('verdura', extra), postre: svgPostre, lentejas: (extra) => svgGuiso('lentejas', extra), pollo: (extra) => svgAsado('pollo', extra), rodaballo: (extra) => svgAsado('rodaballo', extra), cordero: (extra) => svgAsado('cordero', extra) };
   function ilustracion(clave, extra) { return (ILUSTRACIONES[clave] || svgBogavante)(extra); }
 
   // ---------- 7.2 Router ----------
@@ -102,43 +117,59 @@
     try { $('app').focus({ preventScroll: true }); } catch (e) { /* ignorar */ }
   }
 
-  // ---------- 7.3 Portada ----------
+  // ---------- Catálogo, etiquetas y menús ----------
+  const Catalogo = window.Catalogo;
+  const seleccion = {};
+  let consulta = '';
+  let limite = 18;
+  function etiquetas(r) {
+    return Object.keys(Catalogo.categorias).flatMap(k => Catalogo.valores(r,k).map(v =>
+      '<button type="button" class="chip tag" data-categoria="'+esc(k)+'" data-valor="'+esc(v)+'" aria-pressed="'+Boolean(seleccion[k]?.includes(v))+'" aria-label="'+esc(Catalogo.categorias[k]+': '+v)+'">'+esc(v)+'</button>')).join('');
+  }
+  function tarjeta(r) {
+    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(r.subtitulo)+'</p><div class="chips">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p></article>';
+  }
+  function manejarEtiqueta(evento) {
+    const b=evento.target.closest('button[data-categoria]');
+    if(!b)return;
+    const k=b.dataset.categoria,v=b.dataset.valor;
+    seleccion[k]=seleccion[k]||[];
+    seleccion[k]=seleccion[k].includes(v)?seleccion[k].filter(x=>x!==v):seleccion[k].concat(v);
+    limite=18;
+    if(location.hash && location.hash!=='#inicio') { location.hash='inicio'; return; }
+    actualizarCatalogo();
+  }
   function renderInicio() {
-    const tarjetas = RECETAS.map((r, n) => {
-      const total = Nucleo.duracionTotal(r);
-      return '<a class="tarjeta subir" style="--i:' + (3 + n) + ';--color-receta:' + esc(r.color) + '" href="#' + esc(r.id) + '">' +
-        '<div class="tarjeta-mini">' + ilustracion(r.ilustracion) + '</div>' +
-        '<h2>' + esc(r.nombre) + '</h2><p>' + esc(r.subtitulo) + '</p>' +
-        '<div class="chips"><span class="chip">' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.racionesBase + ' raciones</span></div>' +
-        '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
-        '</a>';
+    const facetas=Object.entries(Catalogo.categorias).map(([k,nombre])=>{
+      const valores=[...new Set(RECETAS.flatMap(r=>Catalogo.valores(r,k)))].sort((a,b)=>a.localeCompare(b,'es'));
+      return '<details class="faceta"><summary>'+esc(nombre)+'</summary><div class="chips">'+valores.map(v=>'<button type="button" class="chip tag" data-categoria="'+k+'" data-valor="'+esc(v)+'" aria-pressed="false">'+esc(v)+'</button>').join('')+'</div></details>';
     }).join('');
-    $('app').innerHTML =
-      '<div class="vista contenedor">' +
-        '<header class="heroe">' + svgHeroe() +
-          '<h1 class="titulo-marca subir" style="--i:1">Socarrat</h1>' +
-          '<p class="lema subir" style="--i:2">Recetas de las de antes, con horas, paso a paso y en voz alta.</p>' +
-        '</header>' +
-        '<section class="buscador" aria-label="Buscar recetas"><label for="buscar-receta">¿Qué te apetece cocinar?</label><input id="buscar-receta" type="search" placeholder="Busca por receta o ingrediente" aria-controls="lista-recetas" autocomplete="off"><p id="resultados-recetas" role="status" aria-live="polite"></p></section>' +
-        '<div id="lista-recetas" class="rejilla">' + tarjetas + '</div>' +
-        '<p id="sin-resultados" class="sin-resultados" hidden>No hay recetas con esa búsqueda. Prueba con otro nombre o ingrediente.</p>' +
-        '<footer class="pie">Socarrat · recetario</footer>' +
-      '</div>';
-    const normalizar = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const tarjetasDOM = $('lista-recetas').querySelectorAll('a');
-    const textos = RECETAS.map((r) => normalizar([r.nombre, r.subtitulo].concat(r.ingredientes.map((i) => i.nombre)).join(' ')));
-    function buscar() {
-      const palabras = normalizar($('buscar-receta').value).trim().split(/\s+/).filter(Boolean);
-      let cantidad = 0;
-      tarjetasDOM.forEach((tarjeta, i) => {
-        tarjeta.hidden = !palabras.every((p) => textos[i].includes(p));
-        if (!tarjeta.hidden) cantidad++;
-      });
-      $('resultados-recetas').textContent = cantidad + (cantidad === 1 ? ' receta' : ' recetas');
-      $('sin-resultados').hidden = cantidad > 0;
-    }
-    $('buscar-receta').addEventListener('input', buscar);
-    buscar();
+    $('app').innerHTML='<div class="vista contenedor"><header class="heroe">'+svgHeroe()+'<h1 class="titulo-marca">Socarrat</h1><p class="lema">Recetas de las de antes, con horas, paso a paso y en voz alta.</p></header>'+
+      '<section class="buscador" aria-label="Buscar recetas"><label for="buscar-receta">¿Qué te apetece cocinar?</label><input id="buscar-receta" type="search" placeholder="Receta, ingrediente, país, ocasión…" autocomplete="off" aria-controls="lista-recetas" value="'+esc(consulta)+'"></section>'+
+      '<section class="filtros" aria-label="Filtrar por etiquetas"><h2>Encuentra tu receta</h2><p>Activa o desactiva etiquetas. En cada grupo se combinan con «o»; entre grupos, con «y».</p><div class="facetas">'+facetas+'</div><div id="filtros-activos" class="chips"></div><button id="limpiar-filtros" class="btn btn-sec" type="button">Limpiar búsqueda</button><p id="frase-busqueda" class="frase-busqueda" role="status" aria-live="polite"></p></section>'+
+      '<details class="menu-panel"><summary>Construye tu menú</summary><p>Entrante + plato principal + postre para una persona. Usa los filtros de país, región, ocasión, dificultad, tiempo y salud. El texto, ingrediente y tipo de plato solo filtran el catálogo.</p><p>Vegano excluye productos animales; vegetariano admite también recetas veganas; pescetariano admite ambas. Carnívoro elige un principal con carne y permite entrantes y postres sin carne. El tiempo seleccionado se aplica a cada plato.</p><button id="generar-menu" class="btn" type="button">Generar menú</button><div id="menu-resultado" aria-live="polite"></div></details>'+
+      '<details class="nota-nutricion"><summary>Cómo leer salud y calorías</summary><p>Calorías aproximadas por ración de la receta base, incluidos aceite y acompañamientos indicados. Las 100 recetas nuevas suman cantidades comestibles con valores energéticos genéricos y redondean a 10 kcal; las 8 originales conservan una estimación editorial. Pueden variar según marca, parte comestible y preparación. Cambiar comensales mantiene aproximadamente las kcal por persona.</p><p>Clasificación editorial, no una puntuación clínica: equilibrado prioriza vegetales, legumbres, fruta o pescado y poco azúcar añadido; moderado recoge platos más densos o con mayor proporción de harinas refinadas o grasas; ocasional identifica dulces ricos en azúcar o platos con carnes procesadas o grasas abundantes. No se deduce la salud solo de las calorías.</p><p>Criterios inspirados en las <a href="https://www.aesan.gob.es/es/nutricion/recomendaciones-dieteticas" target="_blank" rel="noopener">recomendaciones generales de AESAN</a>; AESAN no ha evaluado estas recetas. Carnívoro significa «contiene carne», no dieta exclusivamente animal. País y región indican tradición o inspiración; las ocasiones son sugerencias.</p></details>'+
+      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">Socarrat · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.1.0<br>Última actualización: <time datetime="2026-11-28">28/11/2026</time></footer></div>';
+    $('app').onclick=manejarEtiqueta;
+    $('buscar-receta').addEventListener('input',()=>{consulta=$('buscar-receta').value;limite=18;actualizarCatalogo();});
+    $('limpiar-filtros').addEventListener('click',()=>{Object.keys(seleccion).forEach(k=>delete seleccion[k]);consulta='';$('buscar-receta').value='';limite=18;actualizarCatalogo();});
+    $('ver-mas').addEventListener('click',()=>{limite+=18;actualizarCatalogo(false);});
+    $('generar-menu').addEventListener('click',()=>{
+      const menu=Catalogo.menu(RECETAS,seleccion);
+      $('menu-resultado').innerHTML=menu.faltan.length?'<p>No hay un menú completo con estos filtros. Faltan: '+esc(menu.faltan.join(', '))+'. Desactiva alguna etiqueta y vuelve a generar.</p>':'<ol class="menu-platos">'+menu.platos.map(r=>'<li><strong>'+esc(r.tipo==='Principal'?'Plato principal':r.tipo)+'</strong><a href="#'+esc(r.id)+'">'+esc(r.nombre)+'</a><span>≈ '+r.kcalPorRacion+' kcal · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</span></li>').join('')+'</ol><p><strong>≈ '+menu.kcal+' kcal por persona</strong> · '+esc(Nucleo.formatoDuracion(menu.minutos*60))+' si se preparan uno detrás de otro, incluidos reposos y enfriados.</p>';
+    });
+    actualizarCatalogo();
+  }
+  function actualizarCatalogo(invalidarMenu=true) {
+    const resultados=RECETAS.filter(r=>Catalogo.coincide(r,seleccion,consulta));
+    $('lista-recetas').innerHTML=resultados.slice(0,limite).map(tarjeta).join('');
+    $('filtros-activos').innerHTML=Object.keys(Catalogo.categorias).flatMap(k=>(seleccion[k]||[]).map(v=>'<button type="button" class="chip tag" data-categoria="'+k+'" data-valor="'+esc(v)+'" aria-pressed="true" aria-label="Quitar '+esc(Catalogo.categorias[k]+': '+v)+'">'+esc(Catalogo.categorias[k]+': '+v)+' ×</button>')).join('');
+    $('app').querySelectorAll('button[data-categoria]').forEach(b=>b.setAttribute('aria-pressed',Boolean(seleccion[b.dataset.categoria]?.includes(b.dataset.valor))));
+    $('frase-busqueda').textContent=Catalogo.frase(seleccion,consulta)+' '+resultados.length+(resultados.length===1?' receta coincide.':' recetas coinciden.');
+    $('resultados-recetas').textContent='Mostrando '+Math.min(limite,resultados.length)+' de '+resultados.length+' recetas';
+    $('sin-resultados').hidden=resultados.length>0;
+    $('ver-mas').hidden=resultados.length<=limite;
+    if(invalidarMenu) $('menu-resultado').innerHTML='';
   }
 
   // ---------- 7.4 Receta ----------
@@ -159,6 +190,7 @@
   }
 
   function renderReceta(r) {
+    $('app').onclick=manejarEtiqueta;
     E.receta = r;
     E.comensales = acotarComensales(LS.get('socarrat:comensales:' + r.id, 4));
     E.modo = 'ahora';
@@ -178,6 +210,7 @@
           '<a class="volver" href="#inicio">‹ Recetas</a>' +
           '<div class="ilu">' + ilustracion(r.ilustracion, 'class="ilu-svg" width="200" height="200"') + '</div>' +
           '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(r.subtitulo) + '</p>' +
+          '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip">' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
         '<div class="receta-cols">' +

@@ -1,2 +1,32 @@
-# Cocina
-Recetas fáciles para hacer escuchando...
+# Socarrat
+
+Recetas fáciles con pasos guiados, temporizadores y lista de ingredientes. La aplicación funciona en el navegador y conserva sus preferencias y progreso en el almacenamiento local del dispositivo.
+
+## Trabajar en local
+
+Con Node.js 20 o posterior:
+
+```powershell
+npm install
+npm run check
+npm test
+npm run dev
+```
+
+## Publicación
+
+El proyecto está preparado para desplegarse como Worker de archivos estáticos en `https://socarrat.games.pecomac.com`. La configuración y el procedimiento para nuevos proyectos están en [docs/CLOUDFLARE_GAMES.md](docs/CLOUDFLARE_GAMES.md). La dirección solo funcionará después de desplegar el Worker y comprobar el dominio en Cloudflare.
+
+El proyecto utiliza fuentes de Google y jsPDF desde un CDN; esas funciones requieren conexión a esos servicios. El estado guardado en el navegador no se comparte automáticamente entre dispositivos ni entre distintos dominios.
+
+## Catálogo y menús (28/11/2026)
+
+El catálogo contiene 108 recetas: las 8 anteriores y 100 nuevas (35 entrantes, 40 principales y 25 postres). Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
+
+`catalogo.js` contiene búsqueda, clasificación temporal, frase explicativa y generación de menús. Las etiquetas se alternan con botones accesibles: OR dentro de cada categoría y AND entre categorías. La búsqueda textual ignora tildes y mayúsculas. Se muestran 18 resultados inicialmente, ampliables sin perder filtros.
+
+El menú combina entrante, principal y postre y suma energía y tiempo secuencial. Respeta país, región, ocasión, dificultad, tiempo por receta y salud. Ignora texto, ingrediente y tipo, tal como explica su interfaz. Las preferencias vegetarianas admiten recetas veganas y las pescetarianas también vegetarianas; la opción carnívora exige carne en el principal. Si falta un tipo de plato, avisa y no relaja filtros silenciosamente.
+
+Las calorías son orientativas por ración, no valores analíticos ni consejo médico. Las nuevas recetas suman cantidades comestibles con una tabla genérica editable en `recetas-extra.js`, incluyendo todo el aceite y redondeando a 10 kcal. Se explicitan los factores para conchas y huesos. Las ocho recetas anteriores usan estimaciones editoriales. El perfil Equilibrado/Moderado/Ocasional es editorial y sus criterios se muestran en la interfaz, con referencia a las recomendaciones generales de AESAN, sin atribuirle la evaluación de las recetas. País/región indican tradición o inspiración, y las ocasiones son sugerencias.
+
+Validación: comprobación de sintaxis, 38 pruebas automáticas y generación de archivos públicos. La comprobación visual no pudo completarse: el control del navegador se detuvo al no poder verificar la URL de la ventana de Windows.

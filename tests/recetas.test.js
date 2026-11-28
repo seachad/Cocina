@@ -16,7 +16,7 @@ test('ids de receta únicos y aptos para hash', () => {
 });
 
 test('recetas nuevas: cantidades base y escalado de 1 a 12 comensales', () => {
-  for (const id of ['cocido-madrileno', 'paella-valenciana', 'fabada-asturiana']) {
+  for (const id of ['cocido-madrileno', 'paella-valenciana', 'fabada-asturiana', 'lentejas-estofadas', 'pollo-al-limon', 'rodaballo-al-horno', 'cordero-al-horno']) {
     const r = RECETAS.find((x) => x.id === id);
     assert.ok(r, id);
     for (const ingrediente of r.ingredientes.filter((i) => i.cantidad !== null)) {

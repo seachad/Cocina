@@ -730,7 +730,124 @@ var RECETAS = [
       "voz": "Trocea el compango y sirve con las fabes y su caldo. Que aproveche."
     }
   ]
+},
+{
+  id:'lentejas-estofadas', nombre:'Lentejas estofadas', subtitulo:'Lentejas pardinas con verduras y chorizo, cocidas despacio hasta quedar cremosas.', dificultad:'Fácil', racionesBase:4, ilustracion:'lentejas', color:'var(--oliva)',
+  antesDeEmpezar:['Usa lentejas pardinas secas; normalmente no necesitan remojo, pero sigue las indicaciones del paquete.', 'El tiempo depende de la variedad y la edad de las lentejas. Comprueba que estén tiernas antes de servir.'],
+  avisoMuchos:{desde:7, texto:'Para más de 6 comensales usa una olla grande o reparte en dos, y comprueba el líquido en ambas.'},
+  ingredientes:[
+    {id:'lentejas',nombre:'Lentejas pardinas secas',cantidad:320,unidad:'g',seccion:'Despensa',escala:'lineal',redondeo:10},
+    {id:'chorizo',nombre:'Chorizo para guisar',cantidad:150,unidad:'g',seccion:'Carnicería',escala:'lineal',redondeo:10},
+    {id:'cebolla',nombre:'Cebolla',nombrePlural:'Cebollas',cantidad:1,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'zanahoria',nombre:'Zanahoria',nombrePlural:'Zanahorias',cantidad:2,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'pimiento',nombre:'Pimiento verde',nombrePlural:'Pimientos verdes',cantidad:1,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'patata',nombre:'Patata',nombrePlural:'Patatas',cantidad:2,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'ajo',nombre:'Ajo',cantidad:2,unidad:'diente',seccion:'Verdulería',escala:'lineal',redondeo:1},
+    {id:'aceite',nombre:'Aceite de oliva virgen extra',cantidad:30,unidad:'ml',seccion:'Despensa',escala:'lineal',redondeo:5},
+    {id:'pimenton',nombre:'Pimentón dulce',cantidad:1,unidad:'cdta',seccion:'Despensa',escala:'lineal',redondeo:0.5},
+    {id:'laurel',nombre:'Hoja de laurel',nombrePlural:'Hojas de laurel',cantidad:1,unidad:'ud',seccion:'Despensa',escala:'lineal',redondeo:0.5},
+    {id:'agua',nombre:'Agua',cantidad:1500,unidad:'ml',seccion:'Otros',escala:'lineal',redondeo:50,nota:'aproximada; añade más si hace falta'},
+    {id:'sal',nombre:'Sal',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true}
+  ],
+  pasos:[
+    {id:'lavar',fase:'preparacion',titulo:'Revisa las lentejas',duracionSeg:180,texto:'Revisa las lentejas, retira posibles piedrecitas y enjuágalas bajo el grifo.',voz:'Revisa y enjuaga las lentejas.'},
+    {id:'verduras',fase:'preparacion',titulo:'Prepara las verduras',duracionSeg:600,texto:'Pica la cebolla, el pimiento y el ajo. Pela y corta la zanahoria en rodajas y las patatas en trozos. Corta el chorizo en rodajas.',voz:'Pica cebolla, pimiento y ajo. Corta zanahoria, patatas y chorizo.'},
+    {id:'sofrito',fase:'ejecucion',titulo:'Prepara el sofrito',duracionSeg:480,texto:'Calienta el aceite en una olla. Sofríe cebolla, pimiento, zanahoria y ajo a fuego medio, removiendo hasta que se ablanden.',voz:'Sofríe las verduras con el aceite durante ocho minutos.'},
+    {id:'pimenton',fase:'ejecucion',titulo:'Añade el pimentón',duracionSeg:60,texto:'Aparta brevemente la olla del fuego, incorpora el pimentón y remueve. Añade enseguida un poco del agua para que no se queme.',voz:'Aparta del fuego, añade el pimentón y un poco de agua.'},
+    {id:'cocer',fase:'ejecucion',titulo:'Cuece las lentejas',duracionSeg:1800,texto:'Añade las lentejas, el chorizo, el laurel y el resto del agua. Lleva a ebullición y cuece suavemente, con la tapa entreabierta. Añade agua caliente si se quedan secas.',voz:'Añade lentejas, chorizo, laurel y agua. Cuece a fuego suave treinta minutos.'},
+    {id:'patatas',fase:'ejecucion',titulo:'Añade las patatas',duracionSeg:1200,texto:'Incorpora las patatas y cuece a fuego suave unos 20 minutos, hasta que estén tiernas.',voz:'Añade las patatas y cuece veinte minutos.'},
+    {id:'comprobar',fase:'ejecucion',titulo:'Comprueba el punto',duracionSeg:null,duracionEstimadaSeg:300,texto:'Prueba varias lentejas y las patatas. Si no están tiernas, continúa la cocción y comprueba cada pocos minutos. Ajusta la sal y pulsa «Hecho» cuando estén listas.',voz:'Comprueba que lentejas y patatas estén tiernas. Ajusta la sal y pulsa hecho.'},
+    {id:'reposo',fase:'ejecucion',titulo:'Reposo y a la mesa',duracionSeg:300,texto:'Apaga el fuego, deja reposar cinco minutos y sirve las lentejas en platos hondos.',voz:'Deja reposar cinco minutos y sirve.'}
+  ]
+},
+{
+  id:'pollo-al-limon', nombre:'Pollo al limón', subtitulo:'Pollo asado con limón y ajo, jugoso por dentro y dorado por fuera.', dificultad:'Fácil', racionesBase:4, ilustracion:'pollo', color:'var(--azafran)',
+  antesDeEmpezar:['Esta receta usa muslos y contramuslos con hueso y piel; el tiempo cambia con el tamaño de las piezas.', 'Ten una fuente de horno amplia y, si es posible, un termómetro de cocina.'],
+  avisoMuchos:{desde:7,texto:'Para más de 6 comensales usa dos fuentes sin amontonar el pollo. Comprueba la cocción de todas las piezas.'},
+  ingredientes:[
+    {id:'pollo',nombre:'Pollo en muslos y contramuslos',cantidad:1400,unidad:'g',seccion:'Carnicería',escala:'lineal',redondeo:50,nota:'con hueso y piel'},
+    {id:'limon',nombre:'Limón',nombrePlural:'Limones',cantidad:2,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'ajo',nombre:'Ajo',cantidad:4,unidad:'diente',seccion:'Verdulería',escala:'lineal',redondeo:1},
+    {id:'patatas',nombre:'Patatas',cantidad:800,unidad:'g',seccion:'Verdulería',escala:'lineal',redondeo:50},
+    {id:'aceite',nombre:'Aceite de oliva virgen extra',cantidad:50,unidad:'ml',seccion:'Despensa',escala:'lineal',redondeo:5},
+    {id:'agua',nombre:'Agua',cantidad:150,unidad:'ml',seccion:'Otros',escala:'lineal',redondeo:25},
+    {id:'sal',nombre:'Sal',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true},
+    {id:'pimienta',nombre:'Pimienta negra',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true}
+  ],
+  pasos:[
+    {id:'horno',fase:'preparacion',titulo:'Enciende el horno',duracionSeg:600,texto:'Precalienta el horno a 200 °C, calor arriba y abajo. Mientras se calienta, prepara el resto de ingredientes.',voz:'Precalienta el horno a doscientos grados.'},
+    {id:'preparar',fase:'preparacion',titulo:'Prepara patatas y limón',duracionSeg:600,texto:'Pela las patatas y córtalas en rodajas finas. Exprime la mitad de los limones y corta el resto en rodajas. Pela y pica el ajo.',voz:'Corta las patatas finas. Exprime la mitad de los limones, corta el resto y pica el ajo.'},
+    {id:'fuente',fase:'ejecucion',titulo:'Prepara la fuente',duracionSeg:300,texto:'Coloca las patatas en la fuente con parte del aceite, sal y pimienta. Pon el pollo encima, con la piel hacia arriba. Reparte ajo, rodajas y zumo de limón, el resto del aceite y el agua. Salpimienta el pollo.',voz:'Pon las patatas en la fuente y coloca el pollo encima. Añade ajo, limón, aceite y agua.'},
+    {id:'asar',fase:'ejecucion',titulo:'Hornea el pollo',duracionSeg:2400,texto:'Hornea a 200 °C durante 40 minutos. A mitad de cocción riega el pollo con sus jugos; añade un poco de agua si la fuente se seca.',voz:'Hornea cuarenta minutos y riega el pollo con sus jugos a mitad de cocción.'},
+    {id:'punto',fase:'ejecucion',titulo:'Comprueba el pollo y las patatas',duracionSeg:null,duracionEstimadaSeg:600,texto:'Comprueba que las patatas estén tiernas y que el centro de la pieza más gruesa alcance 74 °C, sin tocar el hueso. Si falta cocción, devuelve la fuente al horno y vuelve a comprobar. Pulsa «Hecho» cuando esté listo.',voz:'Comprueba que las patatas estén tiernas y que el pollo alcance setenta y cuatro grados en el centro. Continúa si hace falta.'},
+    {id:'reposo',fase:'ejecucion',titulo:'Deja reposar y sirve',duracionSeg:300,texto:'Saca la fuente, deja reposar cinco minutos y sirve el pollo con las patatas y sus jugos.',voz:'Deja reposar cinco minutos y sirve con las patatas.'}
+  ]
+},
+{
+  id:'rodaballo-al-horno', nombre:'Rodaballo al horno', subtitulo:'Rodaballo entero sobre patatas panadera, con ajo y limón.', dificultad:'Media', racionesBase:4, ilustracion:'rodaballo', color:'var(--coral)',
+  antesDeEmpezar:['Pide el rodaballo limpio y sin vísceras en la pescadería. La receta está calculada para un pescado entero de aproximadamente 1,5 kg.', 'El tiempo de horno varía según el grosor. Las patatas se cocinan primero porque necesitan más tiempo que el pescado.'],
+  avisoMuchos:{desde:7,texto:'Para más de 6 comensales pide varios rodaballos y usa fuentes separadas; comprueba cada pescado por su grosor.'},
+  ingredientes:[
+    {id:'rodaballo',nombre:'Rodaballo entero limpio',cantidad:1500,unidad:'g',seccion:'Pescadería',escala:'lineal',redondeo:100,nota:'peso aproximado; pide piezas adecuadas al número de comensales'},
+    {id:'patatas',nombre:'Patatas',cantidad:800,unidad:'g',seccion:'Verdulería',escala:'lineal',redondeo:50},
+    {id:'cebolla',nombre:'Cebolla',nombrePlural:'Cebollas',cantidad:1,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'ajo',nombre:'Ajo',cantidad:3,unidad:'diente',seccion:'Verdulería',escala:'lineal',redondeo:1},
+    {id:'limon',nombre:'Limón',nombrePlural:'Limones',cantidad:1,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'aceite',nombre:'Aceite de oliva virgen extra',cantidad:60,unidad:'ml',seccion:'Despensa',escala:'lineal',redondeo:5},
+    {id:'agua',nombre:'Agua',cantidad:150,unidad:'ml',seccion:'Otros',escala:'lineal',redondeo:25},
+    {id:'sal',nombre:'Sal',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true},
+    {id:'pimienta',nombre:'Pimienta negra',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true}
+  ],
+  pasos:[
+    {id:'horno',fase:'preparacion',titulo:'Precalienta el horno',duracionSeg:600,texto:'Enciende el horno a 200 °C, calor arriba y abajo. Prepara los ingredientes mientras se calienta.',voz:'Precalienta el horno a doscientos grados.'},
+    {id:'cortar',fase:'preparacion',titulo:'Prepara la guarnición',duracionSeg:600,texto:'Pela las patatas y córtalas en rodajas finas. Corta la cebolla en tiras y pica el ajo. Corta el limón en rodajas.',voz:'Corta finas las patatas, corta la cebolla y prepara ajo y limón.'},
+    {id:'patatas',fase:'ejecucion',titulo:'Hornea las patatas',duracionSeg:1800,texto:'Pon patatas y cebolla en una fuente con la mitad del aceite, sal, pimienta y agua. Hornea 30 minutos, removiendo una vez; deben estar casi tiernas antes de añadir el pescado.',voz:'Hornea patatas y cebolla treinta minutos con aceite y agua.'},
+    {id:'pescado',fase:'ejecucion',titulo:'Coloca el rodaballo',duracionSeg:300,texto:'Sala el rodaballo por ambos lados y colócalo sobre las patatas con la piel oscura hacia arriba. Reparte el ajo, el limón y el resto del aceite.',voz:'Coloca el rodaballo sobre las patatas y añade ajo, limón y aceite.'},
+    {id:'asar',fase:'ejecucion',titulo:'Hornea el rodaballo',duracionSeg:1200,texto:'Hornea unos 20 minutos a 200 °C. El tiempo es orientativo para la pieza indicada y depende de su grosor.',voz:'Hornea unos veinte minutos. El tiempo depende del grosor del pescado.'},
+    {id:'punto',fase:'ejecucion',titulo:'Comprueba el punto',duracionSeg:null,duracionEstimadaSeg:300,texto:'Comprueba la parte más gruesa junto a la espina: la carne debe estar opaca y separarse fácilmente. Si tienes termómetro, comprueba 63 °C en el centro. Si necesita más tiempo, vuelve a hornear y revisa. Pulsa «Hecho» cuando esté listo.',voz:'Comprueba la parte más gruesa: la carne debe separarse fácilmente. Hornea más si hace falta.'},
+    {id:'servir',fase:'ejecucion',titulo:'Sirve con las patatas',duracionSeg:null,duracionEstimadaSeg:300,texto:'Retira la piel y separa los lomos con cuidado de las espinas. Sirve con las patatas y los jugos de la fuente. Pulsa «Hecho» al terminar.',voz:'Separa los lomos con cuidado de las espinas y sirve con las patatas.'}
+  ]
+},
+{
+  id:'cordero-al-horno', nombre:'Cordero al horno', subtitulo:'Paletillas de cordero asadas lentamente con ajo y patatas panadera.', dificultad:'Media', racionesBase:4, ilustracion:'cordero', color:'var(--coral)',
+  antesDeEmpezar:['Pide al carnicero dos paletillas de cordero lechal pequeñas, preparadas para asar y con unos cortes para facilitar el reparto.', 'El tiempo es orientativo: depende del tamaño de las piezas y del horno. Usa una fuente amplia y vigila que no se seque.'],
+  avisoMuchos:{desde:7,texto:'Para más de 6 comensales usa varias fuentes y deja espacio entre las piezas. Comprueba el punto en cada una.'},
+  ingredientes:[
+    {id:'cordero',nombre:'Paletilla de cordero lechal',nombrePlural:'Paletillas de cordero lechal',cantidad:2,unidad:'ud',seccion:'Carnicería',escala:'porPersonaCeil',porCada:2,nota:'pequeñas, aproximadamente 500-600 g cada una'},
+    {id:'patatas',nombre:'Patatas',cantidad:800,unidad:'g',seccion:'Verdulería',escala:'lineal',redondeo:50},
+    {id:'cebolla',nombre:'Cebolla',nombrePlural:'Cebollas',cantidad:1,unidad:'ud',seccion:'Verdulería',escala:'lineal',redondeo:0.5},
+    {id:'ajo',nombre:'Ajo',cantidad:4,unidad:'diente',seccion:'Verdulería',escala:'lineal',redondeo:1},
+    {id:'aceite',nombre:'Aceite de oliva virgen extra',cantidad:50,unidad:'ml',seccion:'Despensa',escala:'lineal',redondeo:5},
+    {id:'agua',nombre:'Agua',cantidad:250,unidad:'ml',seccion:'Otros',escala:'lineal',redondeo:25,nota:'y un poco más si la fuente se seca'},
+    {id:'sal',nombre:'Sal',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true},
+    {id:'pimienta',nombre:'Pimienta negra',cantidad:null,unidad:null,seccion:'Despensa',escala:'fijo',alGusto:true}
+  ],
+  pasos:[
+    {id:'horno',fase:'preparacion',titulo:'Precalienta el horno',duracionSeg:600,texto:'Enciende el horno a 170 °C, calor arriba y abajo. Prepara la carne y las patatas mientras se calienta.',voz:'Precalienta el horno a ciento setenta grados.'},
+    {id:'preparar',fase:'preparacion',titulo:'Prepara las patatas y el cordero',duracionSeg:600,texto:'Pela las patatas y córtalas en rodajas de aproximadamente medio centímetro; corta la cebolla en tiras y pica el ajo. Salpimienta las paletillas.',voz:'Corta patatas y cebolla, pica el ajo y salpimienta el cordero.'},
+    {id:'fuente',fase:'ejecucion',titulo:'Prepara la fuente',duracionSeg:300,texto:'Pon las patatas y la cebolla en una fuente con parte del aceite y sal. Coloca las paletillas encima con el interior hacia arriba. Reparte el ajo y el resto del aceite, y vierte el agua en el fondo.',voz:'Pon patatas y cebolla en la fuente. Coloca encima el cordero y añade ajo, aceite y agua.'},
+    {id:'primera',fase:'ejecucion',titulo:'Primera parte del asado',duracionSeg:2700,texto:'Hornea 45 minutos a 170 °C. Riega de vez en cuando con los jugos y añade un poco de agua caliente si el fondo se seca.',voz:'Hornea cuarenta y cinco minutos a ciento setenta grados y riega con los jugos.'},
+    {id:'vuelta',fase:'ejecucion',titulo:'Da la vuelta y sigue asando',duracionSeg:2700,texto:'Da la vuelta a las paletillas para que la parte exterior quede hacia arriba. Asa otros 45 minutos y sigue vigilando el líquido.',voz:'Da la vuelta al cordero y asa otros cuarenta y cinco minutos.'},
+    {id:'dorar',fase:'ejecucion',titulo:'Dora la superficie',duracionSeg:900,texto:'Sube el horno a 200 °C y deja dorar unos 15 minutos. Vigila para que no se queme.',voz:'Sube el horno a doscientos grados y dora unos quince minutos.'},
+    {id:'punto',fase:'ejecucion',titulo:'Comprueba la ternura',duracionSeg:null,duracionEstimadaSeg:600,texto:'Comprueba que las patatas estén tiernas y que la carne ceda fácilmente al pincharla. Si tienes termómetro, mide al menos 63 °C en el centro sin tocar el hueso y deja reposar tres minutos; para un asado tierno puede necesitar más cocción. Si falta, continúa y revisa. Pulsa «Hecho» cuando esté listo.',voz:'Comprueba que las patatas y el cordero estén tiernos. Si hace falta, prolonga el asado.'},
+    {id:'reposo',fase:'ejecucion',titulo:'Reposo y servicio',duracionSeg:600,texto:'Saca la fuente, deja reposar diez minutos y sirve el cordero con las patatas y sus jugos.',voz:'Deja reposar diez minutos y sirve con las patatas.'}
+  ]
 }
 ];
+// Clasificación editorial y energía orientativa por ración de las recetas originales.
+const clasificacionOriginal = [
+ ['Marisco','Pescetariano','España','Cocina costera',['Navidad','Nochevieja'],'Moderado',740],
+ ['Carne','Carnívoro','España','Madrid',['Domingo'],'Ocasional',1050],
+ ['Carne','Carnívoro','España','Comunidad Valenciana',['Domingo','Cumpleaños'],'Moderado',780],
+ ['Legumbre','Carnívoro','España','Asturias',['Domingo'],'Ocasional',920],
+ ['Legumbre','Carnívoro','España','Cocina casera',['Diario'],'Moderado',650],
+ ['Carne','Carnívoro','España','Cocina casera',['Domingo'],'Moderado',650],
+ ['Pescado','Pescetariano','España','Galicia',['Navidad','Nochevieja'],'Equilibrado',460],
+ ['Carne','Carnívoro','España','Castilla y León',['Navidad','Nochevieja'],'Ocasional',850]
+];
+const idsOriginales = ['arroz-con-bogavante','cocido-madrileno','paella-valenciana','fabada-asturiana','lentejas-estofadas','pollo-al-limon','rodaballo-al-horno','cordero-al-horno'];
+RECETAS.forEach((r)=>{const i=idsOriginales.indexOf(r.id);if(i<0)throw new Error('Falta clasificación: '+r.id);const [principal,dieta,pais,region,eventos,salud,kcalPorRacion]=clasificacionOriginal[i];Object.assign(r,{principal,tipo:'Principal',dieta,pais,region,eventos,salud,kcalPorRacion,nutricionMetodo:'Estimación editorial orientativa de la receta base, incluyendo acompañamientos indicados.'});});
+const adicionales = typeof module === 'object' && module.exports ? require('./recetas-extra.js') : window.RECETAS_EXTRA;
+RECETAS.push(...adicionales);
 if (typeof window !== 'undefined') window.RECETAS = RECETAS;
 if (typeof module === 'object' && module.exports) module.exports = RECETAS;
