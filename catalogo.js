@@ -3,11 +3,22 @@
 const N = typeof module==='object'&&module.exports ? require('./nucleo.js') : root.Nucleo;
 const categorias = {principal:'Ingrediente principal',tipo:'Tipo de plato',dificultad:'Dificultad',tiempo:'Tiempo estimado',pais:'País',region:'Región',eventos:'Ocasión',dieta:'Alimentación',salud:'Perfil de salud'};
 const normalizar = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Comparamos formas de palabras completas; no quitamos terminaciones al texto entero.
+// «tomates» admite «tomate», «salmones» admite «salmon» y «nueces» admite «nuez».
+function formas(palabra){
+ const formas=new Set([palabra]);
+ if(palabra.length>3 && palabra.endsWith('s')) formas.add(palabra.slice(0,-1));
+ if(palabra.length>4 && palabra.endsWith('es')) formas.add(palabra.slice(0,-2));
+ if(palabra.length>4 && palabra.endsWith('ces')) formas.add(palabra.slice(0,-3)+'z');
+ return formas;
+}
+function palabras(texto){return normalizar(texto).match(/[a-z0-9]+/g)||[];}
 function tiempo(r){const m=N.duracionTotal(r)/60;return m<=30?'Hasta 30 min':m<=60?'De 31 a 60 min':m<=120?'De 61 a 120 min':'Más de 120 min';}
 function valores(r,k){return k==='tiempo'?[tiempo(r)]:Array.isArray(r[k])?r[k]:[r[k]];}
 function coincide(r,filtros={},consulta=''){
  const texto=normalizar([r.nombre,r.subtitulo,...r.ingredientes.map(i=>i.nombre),...Object.keys(categorias).flatMap(k=>valores(r,k))].join(' '));
- return normalizar(consulta).trim().split(/\s+/).filter(Boolean).every(p=>texto.includes(p)) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
+ const indice=new Set(palabras(texto).flatMap(p=>[...formas(p)]));
+ return palabras(consulta).every(p=>[...formas(p)].some(f=>indice.has(f))) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
 }
 function frase(filtros={},consulta=''){
  const partes=[];

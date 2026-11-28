@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const R=require('../recetas.js'),N=require('../nucleo.js'),C=require('../catalogo.js');
-test('108 recetas únicas con clasificación y calorías completas',()=>{
- assert.equal(R.length,108);assert.equal(new Set(R.map(r=>r.id)).size,108);
+test('128 recetas únicas con clasificación y calorías completas',()=>{
+ assert.equal(R.length,128);assert.equal(new Set(R.map(r=>r.id)).size,128);
  for(const r of R){
   assert.deepEqual(N.validarReceta(r),[],r.id);
   for(const k of Object.keys(C.categorias))assert.ok(C.valores(r,k).every(v=>typeof v==='string'&&v.length),r.id+': '+k);
@@ -22,7 +22,7 @@ test('filtros OR dentro de categoría y AND entre categorías, sin tildes',()=>{
  assert.deepEqual(R.filter(r=>C.coincide(r,filtros)).map(r=>r.nombre).sort(),['Bacalao con pimientos','Botillo con repollo','Trucha al horno con pimientos'].sort());
  assert.ok(R.filter(r=>C.coincide(r,{},'JUDIA')).length>0);
  assert.equal(R.filter(r=>C.coincide(r,{dieta:['Vegano'],principal:['Carne']})).length,0);
- assert.equal(R.filter(r=>C.coincide(r,{})).length,108);
+ assert.equal(R.filter(r=>C.coincide(r,{})).length,128);
 });
 test('frase explica todas las selecciones y el texto',()=>{
  const frase=C.frase({principal:['Pescado','Carne'],salud:['Equilibrado'],eventos:['Navidad']},'limón');
@@ -50,4 +50,28 @@ test('tiempos incluyen enfriado y límites no se solapan',()=>{
 });
 test('recetas veganas no contienen ingredientes animales conocidos',()=>{
  for(const r of R.filter(r=>r.dieta==='Vegano'))for(const i of r.ingredientes)assert.ok(!/\b(?:huevo|mantequilla|jamón|pollo|ternera|pescado|queso|yogur|miel)\b/.test(i.nombre.replace('sin huevo','')),r.id+': '+i.nombre);
+});
+
+test('singulares y plurales encuentran las mismas recetas',()=>{
+ const buscar=q=>R.filter(r=>C.coincide(r,{},q)).map(r=>r.id);
+ for(const [singular,plural] of [['lubina','lubinas'],['tomate','tomates'],['pimiento','pimientos'],['salmón','salmones'],['champiñón','champiñones'],['nuez','nueces'],['patata','patatas'],['lenteja','lentejas'],['arroz','arroces']]){
+  assert.ok(buscar(singular).length>0,singular);
+  assert.deepEqual(buscar(singular),buscar(plural),plural);
+ }
+ assert.deepEqual(buscar('LUBINAS AL HORNO'),buscar('lubina al horno'));
+ assert.ok(buscar('lubinas al horno').includes('lubina-al-horno'));
+ assert.equal(C.coincide(R.find(r=>r.id==='lubina-al-horno'),{dieta:['Vegano']},'lubinas'),false);
+ assert.equal(C.coincide(R.find(r=>r.id==='flan-de-huevo'),{},'flanes'),true);
+});
+
+test('20 recetas nuevas al horno con instrucciones y nutrición completas',()=>{
+ const nuevas=require('../recetas-extra.js').slice(100);
+ assert.equal(nuevas.length,20);
+ for(const r of nuevas){
+  assert.match(r.nombre,/horno/);
+  assert.deepEqual(N.validarReceta(r),[],r.id);
+  assert.ok(r.pasos.some(p=>/\d+ °C/.test(p.texto)),r.id);
+  assert.ok(r.pasos.some(p=>/hornea/i.test(p.texto)),r.id);
+  assert.ok(r.kcalPorRacion>0,r.id);
+ }
 });

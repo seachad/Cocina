@@ -21,7 +21,7 @@ El proyecto utiliza fuentes de Google y jsPDF desde un CDN; esas funciones requi
 
 ## Catálogo y menús (28/11/2026)
 
-El catálogo contiene 108 recetas: las 8 anteriores y 100 nuevas (35 entrantes, 40 principales y 25 postres). Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
+El catálogo contiene 128 recetas: las 8 originales, la ampliación de 100 (35 entrantes, 40 principales y 25 postres) y otras 20 al horno (4 entrantes y 16 principales). Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
 
 `catalogo.js` contiene búsqueda, clasificación temporal, frase explicativa y generación de menús. Las etiquetas se alternan con botones accesibles: OR dentro de cada categoría y AND entre categorías. La búsqueda textual ignora tildes y mayúsculas. Se muestran 18 resultados inicialmente, ampliables sin perder filtros.
 
@@ -29,4 +29,6 @@ El menú combina entrante, principal y postre y suma energía y tiempo secuencia
 
 Las calorías son orientativas por ración, no valores analíticos ni consejo médico. Las nuevas recetas suman cantidades comestibles con una tabla genérica editable en `recetas-extra.js`, incluyendo todo el aceite y redondeando a 10 kcal. Se explicitan los factores para conchas y huesos. Las ocho recetas anteriores usan estimaciones editoriales. El perfil Equilibrado/Moderado/Ocasional es editorial y sus criterios se muestran en la interfaz, con referencia a las recomendaciones generales de AESAN, sin atribuirle la evaluación de las recetas. País/región indican tradición o inspiración, y las ocasiones son sugerencias.
 
-Validación: comprobación de sintaxis, 38 pruebas automáticas y generación de archivos públicos. La comprobación visual no pudo completarse: el control del navegador se detuvo al no poder verificar la URL de la ventana de Windows.
+Validación: comprobación de sintaxis, 40 pruebas automáticas y generación de archivos públicos. La comprobación visual no pudo completarse: el control del navegador se detuvo al no poder verificar la URL de la ventana de Windows.
+
+La ampliación al horno incluye lubina, merluza, bacalao, salmón, trucha, pollo, pavo, conejo, solomillo, albóndigas y opciones vegetales. La búsqueda compara palabras normalizadas y sus variantes de plural (-s, -es y -ces/-z), manteniendo la combinación de etiquetas y la frase explicativa.
