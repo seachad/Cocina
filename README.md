@@ -21,7 +21,7 @@ El proyecto utiliza fuentes de Google y jsPDF desde un CDN; esas funciones requi
 
 ## Catálogo y menús (28/11/2026)
 
-El catálogo contiene 128 recetas: las 8 originales, la ampliación de 100 (35 entrantes, 40 principales y 25 postres) y otras 20 al horno (4 entrantes y 16 principales). Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
+El catálogo contiene 128 recetas: las 8 originales, la ampliación de 100 (35 entrantes, 40 principales y 25 postres) y otras 20 al horno (5 entrantes y 15 principales). Las nuevas recetas se mantienen en `recetas-extra.js`; se cargan antes de `recetas.js`, que conserva las originales. Todas usan la plantilla compartida de ingredientes escalables, horario, PDF y modo cocina.
 
 `catalogo.js` contiene búsqueda, clasificación temporal, frase explicativa y generación de menús. Las etiquetas se alternan con botones accesibles: OR dentro de cada categoría y AND entre categorías. La búsqueda textual ignora tildes y mayúsculas. Se muestran 18 resultados inicialmente, ampliables sin perder filtros.
 
