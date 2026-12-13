@@ -12,6 +12,8 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
   };
+  E.principiante = LS.get('socarrat:principiante', false) === true;
+  document.documentElement.classList.toggle('modo-principiante', E.principiante);
   E.silencio = LS.get('socarrat:silencio', false) === true;
 
   function esc(s) {
@@ -172,7 +174,7 @@
       '<details class="filtros" aria-label="Filtrar por etiquetas"><summary>Encuentra tu receta</summary><p>Activa o desactiva etiquetas. En cada grupo se combinan con «o»; entre grupos, con «y».</p><div class="facetas">'+facetas+'</div><div id="filtros-activos" class="chips"></div><button id="limpiar-filtros" class="btn btn-sec" type="button">Limpiar búsqueda</button><p id="frase-busqueda" class="frase-busqueda" role="status" aria-live="polite"></p></details>'+
       '<details class="menu-panel"><summary>Construye tu menú</summary><p>Entrante + plato principal + postre para una persona. Usa los filtros de país, región, ocasión, dificultad, tiempo y salud. El texto, ingrediente y tipo de plato solo filtran el catálogo.</p><p>Vegano excluye productos animales; vegetariano admite también recetas veganas; pescetariano admite ambas. Carnívoro elige un principal con carne y permite entrantes y postres sin carne. El tiempo seleccionado se aplica a cada plato.</p><button id="generar-menu" class="btn" type="button">Generar menú</button><div id="menu-resultado" aria-live="polite"></div></details>'+
       '<details class="nota-nutricion"><summary>Cómo leer salud y calorías</summary><p>Calorías aproximadas por ración de la receta base, incluidos aceite y acompañamientos indicados. Las recetas añadidas suman cantidades comestibles con valores energéticos genéricos y redondean a 10 kcal; las 8 originales conservan una estimación editorial. Pueden variar según marca, parte comestible y preparación. Cambiar comensales mantiene aproximadamente las kcal por persona.</p><p>Clasificación editorial, no una puntuación clínica: equilibrado prioriza vegetales, legumbres, fruta o pescado y poco azúcar añadido; moderado recoge platos más densos o con mayor proporción de harinas refinadas o grasas; ocasional identifica dulces ricos en azúcar o platos con carnes procesadas o grasas abundantes. No se deduce la salud solo de las calorías.</p><p>Criterios inspirados en las <a href="https://www.aesan.gob.es/es/nutricion/recomendaciones-dieteticas" target="_blank" rel="noopener">recomendaciones generales de AESAN</a>; AESAN no ha evaluado estas recetas. Carnívoro significa «contiene carne», no dieta exclusivamente animal. País y región indican tradición o inspiración; las ocasiones son sugerencias.</p></details>'+
-      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">Socarrat · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.1.0<br>Última actualización: <time datetime="2026-11-28">28/11/2026</time></footer></div>';
+      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">Socarrat · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.2.0<br>Última actualización: <time datetime="2026-12-13">13/12/2026</time></footer></div>';
     $('app').onclick=manejarEtiqueta;
     $('buscar-receta').addEventListener('input',()=>{consulta=$('buscar-receta').value;limite=18;actualizarCatalogo();});
     $('limpiar-filtros').addEventListener('click',()=>{Object.keys(seleccion).forEach(k=>delete seleccion[k]);consulta='';$('buscar-receta').value='';limite=18;actualizarCatalogo();});
@@ -236,6 +238,7 @@
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip">' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Pa tontos</strong> · Quiero que me lo expliques todo</label><p>Actívalo para ver medidas caseras, potencias del fuego y explicaciones junto a cada paso.</p>'+guiaPrincipiante()+'</section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -264,6 +267,7 @@
       '</div>' +
       '<div class="barra-comenzar"><button id="btn-comenzar" class="btn">Comenzar</button><small id="barra-fin"></small></div>';
 
+    $('modo-principiante').addEventListener('change', (ev) => { E.principiante=ev.target.checked; LS.set('socarrat:principiante',E.principiante); document.documentElement.classList.toggle('modo-principiante',E.principiante); });
     $('menos').addEventListener('click', () => cambiarComensales(-1));
     $('mas').addEventListener('click', () => cambiarComensales(1));
     $('modo-ahora').addEventListener('click', () => setModo('ahora'));
@@ -279,12 +283,20 @@
     E.refresco = setInterval(actualizarHorario, 30000);
   }
 
+  function guiaPrincipiante() {
+    return '<div class="ayuda-principiante guia-principiante"><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></div>';
+  }
+  function ayudaPasoHTML(p) {
+    return '<aside class="ayuda-principiante ayuda-paso"><h5>Pa tontos · cómo hacerlo</h5><ul>'+window.Principiante.ayudas(p).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></aside>';
+  }
+
   function pasoHTML(p, i) {
     const manual = p.duracionSeg == null;
     const chip = manual ? '≈ ' + Nucleo.formatoDuracion(p.duracionEstimadaSeg) + ' · sin tiempo fijo' : Nucleo.formatoDuracion(p.duracionSeg);
     return '<li class="paso">' +
       '<div class="paso-meta"><span class="paso-hora" data-h="' + i + '">--:--</span><span class="paso-num">Paso ' + (i + 1) + '</span><span class="chip ' + (manual ? 'chip-manual' : '') + '">' + esc(chip) + '</span></div>' +
       '<h4>' + esc(p.titulo) + '</h4><p>' + esc(p.texto) + '</p>' +
+      ayudaPasoHTML(p) +
       (p.consejo ? '<div class="consejo"><b>Consejo</b>' + esc(p.consejo) + '</div>' : '') +
       '</li>';
   }
@@ -302,7 +314,7 @@
         '<div class="ing-fila"><span class="cant"><span class="cant-in" data-cant="' + esc(l.id) + '"></span></span>' +
         '<span class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
         (l.nota ? ' <span class="nota">' + esc(l.nota) + '</span>' : '') +
-        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '</span></div>'
+        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<small class="ayuda-principiante medida-casera" data-medida="'+esc(l.id)+'"></small></span></div>'
       ).join('') + '</div>'
     ).join('');
   }
@@ -313,6 +325,8 @@
       const c = document.querySelector('[data-cant="' + l.id + '"]');
       const n = document.querySelector('[data-nombre="' + l.id + '"]');
       if (n) n.textContent = l.nombre;
+      const medida=document.querySelector('[data-medida="'+l.id+'"]');
+      if(medida)medida.textContent=window.Principiante.medida(E.receta.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase);
       if (!c) return;
       if (c.textContent === l.cantidadTexto) return;
       c.textContent = l.cantidadTexto;
@@ -632,6 +646,7 @@
       indicePintado = C.indice;
       setTxt($('ck-titulo'), p.titulo);
       setTxt($('ck-texto'), p.texto);
+      $('ck-ayuda-principiante').innerHTML=ayudaPasoHTML(p);
       reiniciarAnimacion($('ck-titulo')); reiniciarAnimacion($('ck-texto'));
       const cons = $('ck-consejo');
       if (p.consejo) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(p.consejo); } else { cons.hidden = true; cons.textContent = ''; }

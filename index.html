@@ -313,6 +313,19 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
   *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   .fondo::before, .fondo::after, .burbuja, .vapor { display:none; }
 }
+.ayuda-principiante { display:none; }
+.modo-principiante .ayuda-principiante { display:block; }
+.selector-principiante { margin:24px auto; max-width:1100px; }
+.selector-principiante label { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-height:48px; cursor:pointer; }
+.selector-principiante input { width:24px; height:24px; accent-color:var(--azafran); }
+.selector-principiante p, .guia-principiante h3 { margin:16px 0; }
+.guia-fuegos { display:grid; grid-template-columns:minmax(110px,1fr) 2fr; gap:10px 18px; }
+.guia-fuegos dd { margin:0; }
+.ayuda-paso { border-left:3px solid var(--azafran); padding:16px 20px; margin:16px 0; background:var(--mar-800); border-radius:0 12px 12px 0; }
+.ayuda-paso h5 { color:var(--azafran-claro); font:700 18px var(--fuente-texto); }
+.ayuda-paso ul { padding-left:20px; }
+.ayuda-paso li { margin:12px 0; line-height:1.55; }
+.medida-casera { margin-top:8px; color:var(--azafran-claro); font-size:15px; line-height:1.5; }
 </style>
 
 <div class="fondo" aria-hidden="true"><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span></div>
@@ -333,7 +346,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
       <div class="anillo-centro"><div id="ck-reloj" class="reloj">00:00</div><div id="ck-reloj-sub" class="reloj-sub">de 8:00</div></div>
     </div>
     <h2 id="ck-titulo" aria-live="polite"></h2>
-    <p id="ck-texto"></p>
+    <p id="ck-texto"></p><div id="ck-ayuda-principiante"></div>
     <aside id="ck-consejo" class="consejo" hidden></aside>
     <p id="ck-siguiente" class="cocina-siguiente"></p>
   </div>
@@ -367,4 +380,5 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 <script defer src="nucleo.js"></script>
 <script defer src="catalogo.js"></script>
 <script defer src="especias.js"></script>
+<script defer src="principiante.js"></script>
 <script defer src="app.js"></script>
