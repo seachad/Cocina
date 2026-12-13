@@ -37,3 +37,8 @@ test('la recuperación reintenta el último texto y comunica estados de voz',()=
  e.cambiar([es]);v.reintentar();assert.equal(e.emitidas.at(-1).text,'Mi receta');assert.equal(e.emitidas.at(-1).volume,1);
  e.emitidas.at(-1).onstart();assert.equal(estados.at(-1),'leyendo');v.callar();
 });
+test('la primera lectura no cancela un sintetizador inactivo; repetir sí detiene la anterior',()=>{
+ const e=entorno([es]);let cancelaciones=0;e.s.cancel=()=>cancelaciones++;
+ const v=V.crear(e.s,Frase);v.decir('Primera');assert.equal(cancelaciones,0);
+ v.decir('Segunda');assert.equal(cancelaciones,1);v.callar();assert.equal(cancelaciones,2);
+});

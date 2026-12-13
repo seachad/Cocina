@@ -51,3 +51,11 @@ Para regularizar el despliegue, publicar cambios o incorporar aplicaciones nueva
 Las tarjetas de recetas y especias y los pasos tienen «Cuéntamelo». La ayuda breve conserva cantidades de referencia, fuego y punto; «Expláyate» abre las instrucciones largas y los motivos. La voz se solicita directamente desde el toque. Si el navegador no enumera voces se pide `es-ES`; si enumera solo voces de otros idiomas, se informa en lugar de elegir inglés. Los errores y el arranque sin respuesta se muestran en pantalla. El sonido real sigue dependiendo de las voces y del volumen del dispositivo.
 
 «Seguir desde aquí» arranca el modo cocina en el paso elegido. «Reiniciar este paso desde ahora» repone su duración original y recalcula la hora de fin; en un paso manual reinicia el tiempo transcurrido. Las pruebas cubren faltas combinadas, restauración, cantidades, voz y reinicio estando en marcha, pausado o terminado.
+
+## Identidad y prueba de sonido (13/12/2026)
+
+La portada presenta «Cocina para torpes, torpísimos e inútiles» con el lema «Para quedar como Dios, aunque no tengas ni idea». Se conserva el dominio de Socarrat y los enlaces existentes.
+
+`ayuda-voz.html#prueba` distingue reproducción de un archivo WAV, síntesis con voz española seleccionada y síntesis alternativa solicitando es-ES sin fijar una voz. Muestra datos del navegador y voces enumeradas para que el usuario pueda comunicar el resultado; no envía esos datos a ningún servidor. `prueba-sonido.wav` contiene tres tonos generados localmente, sin servicios externos. La primera lectura no llama cancel sobre un sintetizador inactivo.
+
+Comprobación de entorno: el usuario confirma que la lectura funciona en un navegador Windows normal, pero no en el panel integrado de ChatGPT. En iPhone usa Chrome; su resultado de las pruebas audibles está pendiente. Los eventos onstart/onend no demuestran que el usuario oiga el altavoz. No declarar resuelto el sonido de iPhone solo porque se emitan esos eventos.

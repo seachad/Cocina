@@ -8,7 +8,7 @@ function elegir(voces,preferida){
 function crear(sintesis,Utterance,estado=()=>{}){
  let ultimaLectura='';
  let preferida='',pendiente=null,espera=0,retraso=0,vigilancia=0,actual=null;
- function cancelar(){clearTimeout(vigilancia);clearTimeout(espera);clearTimeout(retraso);pendiente=null;actual=null;if(sintesis)sintesis.cancel();}
+ function cancelar(){const ocupada=actual||sintesis?.speaking||sintesis?.pending;clearTimeout(vigilancia);clearTimeout(espera);clearTimeout(retraso);pendiente=null;actual=null;if(sintesis&&ocupada)sintesis.cancel();}
  function emitir(texto){
   const disponibles=sintesis.getVoices();
   const voz=elegir(disponibles,preferida);
