@@ -59,3 +59,9 @@ La portada presenta «Cocina para torpes, torpísimos e inútiles» con el lema 
 `ayuda-voz.html#prueba` distingue reproducción de un archivo WAV, síntesis con voz española seleccionada y síntesis alternativa solicitando es-ES sin fijar una voz. Muestra datos del navegador y voces enumeradas para que el usuario pueda comunicar el resultado; no envía esos datos a ningún servidor. `prueba-sonido.wav` contiene tres tonos generados localmente, sin servicios externos. La primera lectura no llama cancel sobre un sintetizador inactivo.
 
 Comprobación de entorno: el usuario confirma que la lectura funciona en un navegador Windows normal, pero no en el panel integrado de ChatGPT. En iPhone usa Chrome; su resultado de las pruebas audibles está pendiente. Los eventos onstart/onend no demuestran que el usuario oiga el altavoz. No declarar resuelto el sonido de iPhone solo porque se emitan esos eventos.
+
+## SOCARRAT y tono editorial (14/12/2026)
+
+SOCARRAT vuelve a ser el título principal. «Cocina para torpes, torpísimos e inútiles» es el subtítulo. `tono.js` aporta los ganchos por receta y el tono coloquial de pasos, ayudas, medidas, sustituciones, especias y narración, sin alterar ingredientes, cantidades, temperaturas ni duraciones.
+
+Se retira la interfaz «No tengo» por decisión del propietario. La aplicación ya no lee ni aplica las antiguas selecciones guardadas: todas las recetas vuelven a mostrarse completas y se conserva la ayuda desplegable de sustituciones. `adaptaciones.js` queda como módulo histórico probado, pero no se carga desde la página ni afecta a la receta. Los apartados anteriores sobre selección de faltas describen la versión anterior.

@@ -114,9 +114,9 @@
       if (!r) { location.replace('#inicio'); return; }
     }
     window.scrollTo(0, 0);
-    if (token === 'especias') { renderEspecias(); document.title = 'Especias · Cocina para torpes'; }
-    else if (r) { renderReceta(r); document.title = r.nombre + ' · Cocina para torpes'; }
-    else { renderInicio(); document.title = 'Cocina para torpes, torpísimos e inútiles'; }
+    if (token === 'especias') { renderEspecias(); document.title = 'Especias · SOCARRAT'; }
+    else if (r) { renderReceta(r); document.title = r.nombre + ' · SOCARRAT'; }
+    else { renderInicio(); document.title = 'SOCARRAT · Cocina para torpes'; }
     try { $('app').focus({ preventScroll: true }); } catch (e) { /* ignorar */ }
   }
 
@@ -133,10 +133,10 @@
   function renderEspecias() {
     $('app').onclick=null;
     const grupos=window.GUIA_ESPECIAS;
-    $('app').innerHTML='<div class="vista contenedor guia-especias"><a class="volver" href="#inicio">‹ Recetas</a><header><p class="etiqueta">La despensa para torpes</p><h1>Especias</h1><p>Qué le va bien a cada plato, por qué combina y cómo usarlo.</p><p>Incluimos también hierbas aromáticas y mezclas, indicadas en cada ficha. Son ideas para probar, no reglas cerradas.</p></header>'+
+    $('app').innerHTML='<div class="vista contenedor guia-especias"><a class="volver" href="#inicio">‹ Recetas</a><header><p class="etiqueta">La despensa de SOCARRAT</p><h1>Especias</h1><p>Qué le va bien a cada plato, por qué combina y cómo usarlo.</p><p>Incluimos también hierbas aromáticas y mezclas, indicadas en cada ficha. Son ideas para probar, no reglas cerradas.</p></header>'+
     '<nav class="chips" aria-label="Grupos de alimentos">'+grupos.map(g=>'<a class="chip tag" href="#especias" data-grupo="'+esc(g.id)+'">'+esc(g.nombre)+'</a>').join('')+'</nav>'+
     '<aside class="panel consejo-especias"><h2>Empieza con poco</h2><p>Las cantidades son un punto de partida para <strong>4 raciones</strong>. Elige una o dos recomendaciones por plato; no sumes todas las dosis. Prueba antes de añadir más: la frescura y la molienda cambian la intensidad.</p><p>Las especias molidas se queman con facilidad: caliéntalas brevemente a fuego suave y añade líquido. Las hierbas frescas delicadas suelen lucir más al final. Guarda los botes cerrados, lejos de luz, humedad y calor.</p></aside>'+
-    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(e[2])+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(e[3])+'</dd></dl><details class="explicacion"><summary>Expláyate · por qué pega</summary><p>'+esc(e[1])+'</p></details><button type="button" class="btn btn-sec" data-cuenta-especia>🔊 Cuéntamelo</button></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
+    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(TonoSocarrat.llano(e[2]))+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(TonoSocarrat.llano(e[3]))+'</dd></dl><details class="explicacion"><summary>Expláyate · por qué pega</summary><p>'+esc(TonoSocarrat.explicar(e[1],'especia'))+'</p></details><button type="button" class="btn btn-sec" data-cuenta-especia>🔊 Cuéntamelo</button></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
     '<footer class="pie"><p>Guía culinaria de Socarrat. Combinaciones sugeridas y dosis orientativas.</p><p>Para ampliar: <a href="https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/herbs-spices-what-goes-with-what-food/" target="_blank" rel="noopener">combinaciones de hierbas y especias · Universidad de Delaware</a> · <a href="https://www.bbcgoodfood.com/howto/guide/how-use-storecupboard-spices" target="_blank" rel="noopener">cómo cocinar con especias · Good Food</a></p><a href="#inicio">Volver al recetario</a></footer></div>';
     $('app').onclick=(e)=>{const enlace=e.target.closest('[data-grupo]');if(!enlace)return;e.preventDefault();const destino=$('especias-'+enlace.dataset.grupo);destino.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'});destino.focus({preventScroll:true});};
   }
@@ -151,7 +151,7 @@
       '<button type="button" class="chip tag" data-categoria="'+esc(k)+'" data-valor="'+esc(v)+'" aria-pressed="'+Boolean(seleccion[k]?.includes(v))+'" aria-label="'+esc(Catalogo.categorias[k]+': '+v)+'">'+esc(v)+'</button>')).join('');
   }
   function tarjeta(r) {
-    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(r.subtitulo)+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p><button class="btn btn-sec" type="button" data-cuenta-receta="'+esc(r.id)+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(r.nombre)+'</span></button></article>';
+    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p class="guasa-receta">'+esc(TonoSocarrat.gancho(r))+'</p><p>'+esc(TonoSocarrat.llano(r.subtitulo))+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p><button class="btn btn-sec" type="button" data-cuenta-receta="'+esc(r.id)+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(r.nombre)+'</span></button></article>';
   }
   function manejarEtiqueta(evento) {
     const b=evento.target.closest('button[data-categoria]');
@@ -168,13 +168,13 @@
       const valores=[...new Set(RECETAS.flatMap(r=>Catalogo.valores(r,k)))].sort((a,b)=>a.localeCompare(b,'es'));
       return '<details class="faceta"><summary>'+esc(nombre)+'</summary><div class="chips">'+valores.map(v=>'<button type="button" class="chip tag" data-categoria="'+k+'" data-valor="'+esc(v)+'" aria-pressed="false">'+esc(v)+'</button>').join('')+'</div></details>';
     }).join('');
-    $('app').innerHTML='<div class="vista contenedor"><header class="heroe">'+svgHeroe()+'<p class="etiqueta">Socarrat presenta</p><h1 class="titulo-marca">Cocina para torpes,<br>torpísimos e inútiles</h1><p class="lema">Para quedar como Dios, aunque no tengas ni idea.</p><p class="promesa">Cuánto echar, a qué número poner el fuego y cuándo está listo. Sin dar nada por sabido: abre «Pa tontos» y vamos paso a paso.</p></header>'+
+    $('app').innerHTML='<div class="vista contenedor"><header class="heroe">'+svgHeroe()+'<h1 class="titulo-marca">SOCARRAT</h1><p class="submarca">Cocina para torpes, torpísimos e inútiles</p><p class="lema">Para quedar como Dios, aunque no tengas ni idea.</p><p class="promesa">Cuánto echar, a qué número poner el fuego y cuándo está listo. Sin dar nada por sabido: abre «Pa tontos» y vamos paso a paso.</p></header>'+
       '<aside class="acceso-especias"><div><h2>Especias</h2><p>Para carnes, pescados, sopas y mucho más: qué usar y por qué.</p></div><a class="btn btn-sec" href="#especias">Explorar especias</a></aside>'+
       '<section class="buscador" aria-label="Buscar recetas"><label for="buscar-receta">¿Qué te apetece cocinar?</label><input id="buscar-receta" type="search" placeholder="Receta, ingrediente, país, ocasión…" autocomplete="off" aria-controls="lista-recetas" value="'+esc(consulta)+'"></section>'+
       '<details class="filtros" aria-label="Filtrar por etiquetas"><summary>Encuentra tu receta</summary><p>Activa o desactiva etiquetas. En cada grupo se combinan con «o»; entre grupos, con «y».</p><div class="facetas">'+facetas+'</div><div id="filtros-activos" class="chips"></div><button id="limpiar-filtros" class="btn btn-sec" type="button">Limpiar búsqueda</button><p id="frase-busqueda" class="frase-busqueda" role="status" aria-live="polite"></p></details>'+
       '<details class="menu-panel"><summary>Construye tu menú</summary><p>Entrante + plato principal + postre para una persona. Usa los filtros de país, región, ocasión, dificultad, tiempo y salud. El texto, ingrediente y tipo de plato solo filtran el catálogo.</p><p>Vegano excluye productos animales; vegetariano admite también recetas veganas; pescetariano admite ambas. Carnívoro elige un principal con carne y permite entrantes y postres sin carne. El tiempo seleccionado se aplica a cada plato.</p><button id="generar-menu" class="btn" type="button">Generar menú</button><div id="menu-resultado" aria-live="polite"></div></details>'+
       '<details class="nota-nutricion"><summary>Cómo leer salud y calorías</summary><p>Calorías aproximadas por ración de la receta base, incluidos aceite y acompañamientos indicados. Las recetas añadidas suman cantidades comestibles con valores energéticos genéricos y redondean a 10 kcal; las 8 originales conservan una estimación editorial. Pueden variar según marca, parte comestible y preparación. Cambiar comensales mantiene aproximadamente las kcal por persona.</p><p>Clasificación editorial, no una puntuación clínica: equilibrado prioriza vegetales, legumbres, fruta o pescado y poco azúcar añadido; moderado recoge platos más densos o con mayor proporción de harinas refinadas o grasas; ocasional identifica dulces ricos en azúcar o platos con carnes procesadas o grasas abundantes. No se deduce la salud solo de las calorías.</p><p>Criterios inspirados en las <a href="https://www.aesan.gob.es/es/nutricion/recomendaciones-dieteticas" target="_blank" rel="noopener">recomendaciones generales de AESAN</a>; AESAN no ha evaluado estas recetas. Carnívoro significa «contiene carne», no dieta exclusivamente animal. País y región indican tradición o inspiración; las ocasiones son sugerencias.</p></details>'+
-      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">Cocina para torpes · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.2.0<br>Última actualización: <time datetime="2026-12-13">13/12/2026</time></footer></div>';
+      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">SOCARRAT · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.2.0<br>Última actualización: <time datetime="2026-12-14">14/12/2026</time></footer></div>';
     $('app').onclick=manejarEtiqueta;
     $('buscar-receta').addEventListener('input',()=>{consulta=$('buscar-receta').value;limite=18;actualizarCatalogo();});
     $('limpiar-filtros').addEventListener('click',()=>{Object.keys(seleccion).forEach(k=>delete seleccion[k]);consulta='';$('buscar-receta').value='';limite=18;actualizarCatalogo();});
@@ -217,11 +217,8 @@
   function renderReceta(r) {
     $('app').onclick=manejarEtiqueta;
     E.base = r;
-    E.faltan = LS.get('socarrat:faltan:'+r.id,[]);
-    if(!Array.isArray(E.faltan))E.faltan=[];
     E.comensales = acotarComensales(LS.get('socarrat:comensales:' + r.id, 4));
-    E.adaptacion=window.Adaptaciones.adaptar(E.base,E.faltan,E.comensales);
-    E.receta=r=E.adaptacion.receta;
+    E.receta=r;
     E.modo = 'ahora';
     E.horaComer = horaDefectoComer(r);
     const total = Nucleo.duracionTotal(r);
@@ -238,7 +235,7 @@
         '<header class="receta-cab">' +
           '<a class="volver" href="#inicio">‹ Recetas</a>' +
           '<div class="ilu">' + ilustracion(r.ilustracion, 'class="ilu-svg" width="200" height="200"') + '</div>' +
-          '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(E.faltan.length?'A tu manera, con lo que tienes en casa.':r.subtitulo) + '</p>' +
+          '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(TonoSocarrat.llano(r.subtitulo)) + '</p><p class="guasa-receta">'+esc(TonoSocarrat.gancho(r))+'</p>' +
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip" data-total-receta>' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
@@ -255,7 +252,7 @@
             '<div id="aviso-muchos" class="aviso-muchos" hidden></div>' +
           '</section>' +
           '<section class="panel p-ing" aria-labelledby="h-ing">' +
-            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">Marca lo que no tengas: ajustamos los pasos y la voz. Las calorías son las de la receta original.</p><div id="ajustes-ingredientes" role="status"></div><div id="ing-lista"></div>' +
+            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">¿Has abierto la nevera y falta justo eso? Despliega «¿Te falta…?» y vemos cómo salvar la función. Las calorías corresponden a la receta original.</p><div id="ing-lista"></div>' +
             '<div class="acciones"><button id="btn-pdf" class="btn btn-sec btn-ancho">' + ICONO_DOC + '<span id="btn-pdf-txt">Descargar lista de la compra (PDF)</span></button></div>' +
             '<details class="antes"><summary>Antes de empezar · expláyate</summary><ul>' + r.antesDeEmpezar.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' +
           '</section>' +
@@ -284,26 +281,12 @@
     $('btn-comenzar').addEventListener('click', comenzar);
 
     pintarIngredientesBase();
-    mostrarAdaptacion();
     actualizarIngredientes(false, 0);
     actualizarControlesComensales();
     actualizarHorario();
     E.refresco = setInterval(actualizarHorario, 30000);
   }
 
-  function mostrarAdaptacion(){
-    const a=E.adaptacion;
-    const sub=document.querySelector('.receta-cab .subtitulo');if(sub)sub.textContent=E.faltan.length?'A tu manera, con lo que tienes en casa.':E.base.subtitulo;
-    $('ajustes-ingredientes').innerHTML=a.avisos.map(t=>'<p>'+esc(t)+'</p>').join('')+a.bloqueos.map(b=>'<p><b>Nos falta '+esc(b.nombre)+'.</b> No tengo un ajuste fiable para seguir esta receta sin ello.</p><details><summary>Expláyate · opciones</summary><p>'+esc(b.texto)+'</p><a href="#inicio">Buscar otra receta</a></details>').join('');
-    $('btn-comenzar').disabled=!!a.bloqueos.length;
-    document.querySelectorAll('[data-desde-paso]').forEach(b=>b.disabled=!!a.bloqueos.length);
-  }
-  document.addEventListener('change',ev=>{
-    const b=ev.target.closest('[data-falta]');if(!b)return;
-    E.faltan=b.checked?[...new Set([...E.faltan,b.dataset.falta])]:E.faltan.filter(id=>id!==b.dataset.falta);
-    LS.set('socarrat:faltan:'+E.base.id,E.faltan);Voz.callar();
-    actualizarIngredientes(false,0);actualizarHorario();
-  });
   document.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-cuenta-receta],[data-cuenta-paso],[data-cuenta-detalle],[data-desde-paso],[data-parar-voz],[data-cuenta-especia],[data-reintentar-voz]');if(!b)return;
     if(b.hasAttribute('data-reintentar-voz')){lector.reintentar();return;}
@@ -312,28 +295,27 @@
     let texto='';
     if(b.dataset.cuentaReceta){
       const base=RECETAS.find(r=>r.id===b.dataset.cuentaReceta);
-      const guardado=LS.get('socarrat:faltan:'+base.id,[]);
-      const a=window.Adaptaciones.adaptar(base,Array.isArray(guardado)?guardado:[],acotarComensales(LS.get('socarrat:comensales:'+base.id,4)));
-      texto=base.nombre+'. '+(a.bloqueos.length?'Te falta un ingrediente de la base. Abre la receta para ver opciones.':(Array.isArray(guardado)&&guardado.length?'Con los cambios que has marcado.':base.subtitulo)+' Tardarás '+Nucleo.formatoDuracionVoz(Nucleo.duracionTotal(a.receta))+'. '+a.avisos.join(' ')+' Abre la receta y te voy contando cada paso.');
+      texto=base.nombre+'. '+TonoSocarrat.gancho(base)+' '+TonoSocarrat.llano(base.subtitulo)+' Tardarás '+Nucleo.formatoDuracionVoz(Nucleo.duracionTotal(base))+'. Abre la receta, que te lo contamos sin hacernos los listos.';
     }else if(b.hasAttribute('data-cuenta-especia'))texto=b.closest('.ficha-especia').textContent.replace(/🔊 Cuéntamelo/g,'').replace(/Expláyate · por qué pega/g,'Por qué pega: ');
-    else {const k=Number(b.dataset.cuentaPaso??b.dataset.cuentaDetalle);const p=E.receta.pasos[k];texto=b.hasAttribute('data-cuenta-detalle')?window.Principiante.narracion(E.receta,p,E.comensales):p.titulo+'. '+p.texto;}
+    else {const k=Number(b.dataset.cuentaPaso??b.dataset.cuentaDetalle);const p=E.receta.pasos[k];texto=b.hasAttribute('data-cuenta-detalle')?narrarPaso(E.receta,p):p.titulo+'. '+TonoSocarrat.explicar(p.texto);}
     E.silencio=false;LS.set('socarrat:silencio',false);lector.decir(texto);
   });
 
   function guiaPrincipiante() {
-    return '<details class="guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
+    return '<details class="guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida: el vaso también juega</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. El vaso del cubata no vale por decreto: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10: no es el volumen de la verbena</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender: que no cunda el pánico</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Estas medidas son aproximadas; el vaso no se ha sacado una ingeniería. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
   }
+  function narrarPaso(r,p){return TonoSocarrat.explicar(window.Principiante.narracion(r,p,E.comensales));}
   function ayudaPasoHTML(p) {
     const d=window.Principiante.detalle(E.receta,p,E.comensales);
     const cantidades=d.cantidades.length?d.cantidades:E.receta.ingredientes.filter(i=>p.texto.toLocaleLowerCase('es').includes(i.nombre.split(' ')[0].toLocaleLowerCase('es'))).map(i=>{const x=Nucleo.escalarIngrediente(i,E.comensales,E.receta.racionesBase);return x.cantidadTexto+' '+x.nombre;});
     const directo=p.texto.replace(/\bsazona\b/gi,'echa una pizca de sal').replace(/\breserva en un plato\b/gi,'deja en un plato para luego').replace(/\brehoga\b/gi,'cocina removiendo').replace(/\bdeja reducir destapado\b/gi,'deja espesar sin tapa');
-    const terminos=window.Principiante.terminosPaso(p,d.acciones).filter(t=>!(E.base?.ingredientes||[]).some(i=>E.faltan?.includes(i.id)&&new RegExp('\\b'+i.nombre.split(' ')[0]+'\\b','i').test(t.texto+' '+t.truco)));
+    const terminos=window.Principiante.terminosPaso(p,d.acciones);
     return '<details class="ayuda-paso" data-ayuda-paso><summary>💡 Pa tontos<span class="sr-only">: '+esc(p.titulo)+'</span></summary><div class="ayuda-paso-contenido">'+
       (cantidades.length?'<p><b>Cantidad total de referencia:</b> '+esc(cantidades.join(' · '))+'</p>':'')+
-      '<p><b>Haz esto:</b> '+esc(directo)+'</p><p><b>Fuego:</b> '+esc(d.fuego)+'</p><p><b>Está listo:</b> '+esc(d.listo)+'</p>'+
+      '<p><b>Haz esto:</b> '+esc(TonoSocarrat.explicar(directo))+'</p><p><b>Fuego:</b> '+esc(TonoSocarrat.llano(d.fuego))+'</p><p><b>Está listo:</b> '+esc(TonoSocarrat.llano(d.listo))+'</p>'+
       '<button type="button" class="btn btn-sec" data-cuenta-detalle="'+E.receta.pasos.indexOf(p)+'">🔊 Cuéntamelo con detalle</button>'+
-      '<details class="explicacion"><summary>Expláyate · cómo y por qué</summary><p>'+esc(d.acciones)+'</p>'+(d.porque?'<p>'+esc(d.porque)+'</p>':'')+
-      (terminos.length?'<div class="palabras-cocina">'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>'+esc(t.nombre)+'</summary><p>'+esc(t.texto)+'</p><p><b>Truquito:</b> '+esc(t.truco)+'</p></details>').join('')+'</div>':'')+
+      '<details class="explicacion"><summary>Expláyate · cómo y por qué</summary><p>'+esc(TonoSocarrat.explicar(d.acciones))+'</p>'+(d.porque?'<p>'+esc(d.porque)+'</p>':'')+
+      (terminos.length?'<div class="palabras-cocina">'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>'+esc(t.nombre)+'</summary><p>'+esc(TonoSocarrat.llano(t.texto))+'</p><p><b>Truquito:</b> '+esc(TonoSocarrat.explicar(t.truco))+'</p></details>').join('')+'</div>':'')+
       '<p>Tiempo orientativo: '+esc(d.tiempo)+'. Manda el punto, no el reloj.</p></details></div></details>';
   }
 
@@ -343,7 +325,7 @@
       const terminos=[...el.querySelectorAll('[data-termino][open]')].map(t=>t.dataset.termino);
       const p=E.receta.pasos[Number(el.dataset.guiaPaso)];
       const fila=el.closest('.paso');
-      if(fila){const chip=fila.querySelector('.paso-meta .chip');if(chip)chip.textContent=p.duracionSeg==null?'Sin reloj · tú confirmas':Nucleo.formatoDuracion(p.duracionSeg);fila.querySelector('.paso-original').textContent=p.texto;const consejo=fila.querySelector('.consejo');if(consejo)consejo.textContent=p.consejo||'';}
+      if(fila){const chip=fila.querySelector('.paso-meta .chip');if(chip)chip.textContent=p.duracionSeg==null?'Sin reloj · tú confirmas':Nucleo.formatoDuracion(p.duracionSeg);fila.querySelector('.paso-original').textContent=TonoSocarrat.explicar(p.texto);const consejo=fila.querySelector('.consejo');if(consejo)consejo.textContent=p.consejo||'';}
       el.innerHTML=ayudaPasoHTML(p);
       el.querySelector('[data-ayuda-paso]').open=!!abierto;
       el.querySelectorAll('[data-termino]').forEach(t=>{t.open=terminos.includes(t.dataset.termino);});
@@ -355,9 +337,9 @@
     const chip = manual ? '≈ ' + Nucleo.formatoDuracion(p.duracionEstimadaSeg) + ' · sin tiempo fijo' : Nucleo.formatoDuracion(p.duracionSeg);
     return '<li class="paso">' +
       '<div class="paso-meta"><span class="paso-hora" data-h="' + i + '">--:--</span><span class="paso-num">Paso ' + (i + 1) + '</span><span class="chip ' + (manual ? 'chip-manual' : '') + '">' + esc(chip) + '</span></div>' +
-      '<h4>' + esc(p.titulo) + '</h4><button type="button" class="btn btn-sec" data-cuenta-paso="'+i+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(p.titulo)+'</span></button><button type="button" class="btn btn-sec" data-desde-paso="'+i+'">Seguir desde aquí</button><p class="paso-original">' + esc(p.texto) + '</p>' +
+      '<h4>' + esc(p.titulo) + '</h4><button type="button" class="btn btn-sec" data-cuenta-paso="'+i+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(p.titulo)+'</span></button><button type="button" class="btn btn-sec" data-desde-paso="'+i+'">Seguir desde aquí</button><p class="paso-original">' + esc(TonoSocarrat.explicar(p.texto)) + '</p>' +
       '<div data-guia-paso="'+i+'">'+ayudaPasoHTML(p)+'</div>' +
-      (p.consejo ? '<details class="explicacion"><summary>Expláyate · un truco</summary><div class="consejo">' + esc(p.consejo) + '</div></details>' : '') +
+      (p.consejo ? '<details class="explicacion"><summary>Expláyate · un truco</summary><div class="consejo">' + esc(TonoSocarrat.explicar(p.consejo)) + '</div></details>' : '') +
       '</li>';
   }
 
@@ -372,7 +354,7 @@
       '<div class="ing-seccion"><h3>' + esc(g.seccion) + '</h3>' +
       g.lineas.map((l) =>
         '<div class="ing-fila"><span class="cant"><span class="cant-in" data-cant="' + esc(l.id) + '"></span></span>' +
-        '<div class="ing-nombre"><label class="no-tengo"><input type="checkbox" data-falta="'+esc(l.id)+'" '+(E.faltan.includes(l.id)?'checked':'')+'> No tengo<span class="sr-only"> '+esc(l.nombre)+'</span></label><span data-nombre="' + esc(l.id) + '"></span>' +
+        '<div class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
         (l.nota ? ' <span class="nota">' + esc(l.nota) + '</span>' : '') +
         (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Pa tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details><details class="falta-ingrediente"><summary>¿Te falta '+esc(l.nombre.toLocaleLowerCase('es'))+'?</summary><div data-alternativa="'+esc(l.id)+'"></div></details></div></div>'
       ).join('') + '</div>'
@@ -381,20 +363,16 @@
 
   // sentido: +1 sube, -1 baja, 0 sin animación
   function actualizarIngredientes(animar, sentido) {
-    E.adaptacion=window.Adaptaciones.adaptar(E.base,E.faltan,E.comensales);
-    E.receta=E.adaptacion.receta;
     E.base.ingredientes.map(i=>Nucleo.escalarIngrediente(i,E.comensales,E.base.racionesBase)).forEach((l) => {
       const c = document.querySelector('[data-cant="' + l.id + '"]');
       const n = document.querySelector('[data-nombre="' + l.id + '"]');
-      if (n) n.textContent = E.faltan.includes(l.id)?l.nombre+' · marcado como no disponible':l.nombre;
+      if (n) n.textContent = l.nombre;
       const medida=document.querySelector('[data-medida="'+l.id+'"]');
-      if(medida)medida.textContent=window.Principiante.medida(E.base.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase);
+      if(medida)medida.textContent=TonoSocarrat.explicar(window.Principiante.medida(E.base.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase),'medida');
       const alternativa=document.querySelector('[data-alternativa="'+l.id+'"]');
-      if(alternativa){const a=window.Sustituciones.alternativa(E.base,E.base.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><details><summary>Expláyate</summary><p>'+esc(a.haz)+'</p><p><b>Qué cambia:</b> '+esc(a.cambia)+'</p><p>'+esc(a.pasos)+'</p></details>';}
+      if(alternativa){const a=window.Sustituciones.alternativa(E.base,E.base.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><details><summary>Expláyate</summary><p>'+esc(TonoSocarrat.explicar(a.haz,'falta'))+'</p><p><b>Qué cambia:</b> '+esc(TonoSocarrat.llano(a.cambia))+'</p><p>'+esc(TonoSocarrat.llano(a.pasos))+'</p></details>';}
       if (!c) return;
-      const activo=E.receta.ingredientes.find(i=>i.id===l.id);
-      const cantidad=E.faltan.includes(l.id)&&!activo?'—':l.cantidadTexto;
-      if(medida&&E.faltan.includes(l.id))medida.textContent=activo?window.Principiante.medida(activo,E.comensales,E.receta.racionesBase):'Este ingrediente lo saltamos: no tienes que medirlo.';
+      const cantidad=l.cantidadTexto;
       if (c.textContent === cantidad) return;
       c.textContent = cantidad;
       c.classList.remove('rueda-arriba', 'rueda-abajo');
@@ -403,7 +381,6 @@
         c.classList.add(sentido > 0 ? 'rueda-arriba' : 'rueda-abajo');
       }
     });
-    mostrarAdaptacion();
     const total=document.querySelector('[data-total-receta]');if(total)total.textContent=Nucleo.formatoDuracion(Nucleo.duracionTotal(E.receta));
     document.querySelectorAll('.fase').forEach(f=>{const indices=[...f.querySelectorAll('[data-guia-paso]')].map(e=>Number(e.dataset.guiaPaso));f.querySelector('.fase-cab .chip').textContent=Nucleo.formatoDuracion(indices.reduce((sum,k)=>sum+Nucleo.duracionPaso(E.receta.pasos[k]),0));});
     actualizarPasosGuiados();
@@ -638,7 +615,6 @@
   }
 
   function comenzar(desde=0) {
-    if(E.adaptacion?.bloqueos.length)return;
     if(typeof desde!=='number')desde=0;
     Audio.iniciar();
     const v = Number(window.SOCARRAT_VELOCIDAD) || 1;
@@ -672,7 +648,7 @@
       switch (e.tipo) {
         case 'fin': Audio.fin(0); desfase = 0.8; hubo = true; break;
         case 'campana': Audio.campana(desfase, primero ? 0.6 : 1); break;
-        case 'voz': Voz.decir(E.principiante&&C&&C.estado!=='terminado'?window.Principiante.narracion(C.receta,C.receta.pasos[C.indice],E.comensales):e.texto, (primero || !hayCampana) ? 0 : (hubo ? 1700 : 900)); break;
+        case 'voz': Voz.decir(E.principiante&&C&&C.estado!=='terminado'?narrarPaso(C.receta,C.receta.pasos[C.indice]):TonoSocarrat.explicar(e.texto), (primero || !hayCampana) ? 0 : (hubo ? 1700 : 900)); break;
         case 'tic': Audio.tic(e.agudo); break;
         case 'fanfarria': Audio.fanfarria(desfase); break;
         case 'callar': Voz.callar(); break;
@@ -706,11 +682,11 @@
     if (indicePintado !== C.indice) {
       indicePintado = C.indice;
       setTxt($('ck-titulo'), p.titulo);
-      setTxt($('ck-texto'), p.texto);
+      setTxt($('ck-texto'), TonoSocarrat.explicar(p.texto));
       $('ck-ayuda-principiante').innerHTML=ayudaPasoHTML(p);
       reiniciarAnimacion($('ck-titulo')); reiniciarAnimacion($('ck-texto'));
       const cons = $('ck-consejo');
-      if (p.consejo) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(p.consejo); } else { cons.hidden = true; cons.textContent = ''; }
+      if (p.consejo) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(TonoSocarrat.explicar(p.consejo)); } else { cons.hidden = true; cons.textContent = ''; }
       const sig = pasos[C.indice + 1];
       setTxt($('ck-siguiente'), sig ? 'Después: ' + sig.titulo + ' · ' + Nucleo.formatoDuracion(Nucleo.duracionPaso(sig)) : 'Último paso');
       const manual = p.duracionSeg == null;

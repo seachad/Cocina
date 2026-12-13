@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<title>Cocina para torpes, torpísimos e inútiles</title>
+<title>SOCARRAT · Cocina para torpes</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -161,7 +161,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 .heroe { text-align:center; padding-top:calc(24px + env(safe-area-inset-top)); padding-bottom:16px; }
 .heroe-svg { width:100%; max-width:420px; height:auto; display:block; margin:0 auto; }
 .titulo-marca { font-family:var(--fuente-display); font-weight:400; font-size:clamp(2.3rem,5.6vw,4.7rem); line-height:1.08; color:var(--azafran); margin-top:8px; overflow-wrap:anywhere; }
-.promesa{max-width:54ch;margin:16px auto 0;color:var(--niebla)}
+.submarca{font-family:var(--fuente-display);font-size:clamp(1.3rem,3vw,2rem);line-height:1.3;max-width:30ch;margin:18px auto;color:var(--espuma)}.guasa-receta{color:var(--azafran-claro);font-weight:600;line-height:1.5}.promesa{max-width:54ch;margin:16px auto 0;color:var(--niebla)}
 .lema { color:var(--niebla); max-width:30ch; margin:16px auto 0; font-size:var(--t-cuerpo); }
 .rejilla { display:grid; grid-template-columns:1fr; gap:20px; padding:32px 0 24px; }
 .tarjeta { position:relative; display:flex; flex-direction:column; gap:14px; padding:24px; text-decoration:none;
@@ -356,7 +356,7 @@ html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-
 .falta-ingrediente [data-alternativa] { padding:12px; background:var(--mar-800); border-radius:10px; font-size:16px; }
 .falta-ingrediente p { margin:10px 0; line-height:1.55; }
 .nota-alternativas { color:var(--niebla); font-size:15px; margin:12px 0 20px; }
-.no-tengo{display:flex;align-items:center;gap:.5rem;min-height:44px;font-weight:700;color:var(--oro,#ffd27a)}.no-tengo input{width:20px;height:20px}.explicacion{margin-top:12px}.explicacion summary{padding:10px 0;cursor:pointer;color:#ffd27a}.lectura-global{position:fixed;bottom:8px;left:8px;z-index:1000;max-width:min(90vw,440px);padding:8px;background:#0b2430;border-radius:12px;box-shadow:0 2px 12px #0005}body:has(#cocina:not([hidden])) .lectura-global{display:none}.lectura-global:not(:has(#lectura-estado:not(:empty))){display:none}.paso>.btn{margin:4px 8px 8px 0;font-size:.85rem}.ing-nombre:has([data-falta]:checked)>[data-nombre]{opacity:.65;text-decoration:line-through}
+.explicacion{margin-top:12px}.explicacion summary{padding:10px 0;cursor:pointer;color:#ffd27a}.lectura-global{position:fixed;bottom:8px;left:8px;z-index:1000;max-width:min(90vw,440px);padding:8px;background:#0b2430;border-radius:12px;box-shadow:0 2px 12px #0005}body:has(#cocina:not([hidden])) .lectura-global{display:none}.lectura-global:not(:has(#lectura-estado:not(:empty))){display:none}.paso>.btn{margin:4px 8px 8px 0;font-size:.85rem}
 </style>
 
 <div class="fondo" aria-hidden="true"><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span></div>
@@ -418,7 +418,7 @@ html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-
 <script defer src="principiante.js"></script>
 <script defer src="voz.js"></script>
 <script defer src="sustituciones.js"></script>
-<script defer src="adaptaciones.js"></script>
+<script defer src="tono.js"></script>
 <script defer src="app.js"></script>
 
 </html>
