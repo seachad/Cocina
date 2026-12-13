@@ -354,6 +354,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 .falta-ingrediente [data-alternativa] { padding:12px; background:var(--mar-800); border-radius:10px; font-size:16px; }
 .falta-ingrediente p { margin:10px 0; line-height:1.55; }
 .nota-alternativas { color:var(--niebla); font-size:15px; margin:12px 0 20px; }
+.no-tengo{display:flex;align-items:center;gap:.5rem;min-height:44px;font-weight:700;color:var(--oro,#ffd27a)}.no-tengo input{width:20px;height:20px}.explicacion{margin-top:12px}.explicacion summary{padding:10px 0;cursor:pointer;color:#ffd27a}.lectura-global{position:fixed;bottom:8px;left:8px;z-index:1000;max-width:min(90vw,440px);padding:8px;background:#0b2430;border-radius:12px;box-shadow:0 2px 12px #0005}body:has(#cocina:not([hidden])) .lectura-global{display:none}.lectura-global:not(:has(#lectura-estado:not(:empty))){display:none}.paso>.btn{margin:4px 8px 8px 0;font-size:.85rem}.ing-nombre:has([data-falta]:checked)>[data-nombre]{opacity:.65;text-decoration:line-through}
 </style>
 
 <div class="fondo" aria-hidden="true"><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span></div>
@@ -385,7 +386,8 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
       <button id="ck-siguiente-btn" class="btn-ctrl">Siguiente</button>
     </div>
     <div class="fila-secundaria">
-      <button id="ck-voz" class="btn-ctrl">Repetir voz</button>
+      <button id="ck-voz" class="btn-ctrl">🔊 Cuéntamelo otra vez</button><button type="button" class="btn-ctrl" data-parar-voz>Parar voz</button>
+      <button id="ck-reset" class="btn-ctrl">Reiniciar este paso desde ahora</button>
       <button id="ck-mas" class="btn-ctrl">+1 min</button>
     </div>
   </footer>
@@ -397,9 +399,11 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
       <circle cx="82" cy="108" r="6" fill="#E2492F"/><circle cx="112" cy="114" r="7" fill="#E2492F"/><circle cx="96" cy="118" r="4" fill="#FFD27A"/>
     </svg>
     <h2>¡A la mesa!</h2>
+    <button id="ck-repetir-final" class="btn">Reiniciar el último paso</button>
     <button id="ck-volver" class="btn">Volver a la receta</button>
   </div>
 </section>
+<div class="lectura-global"><span id="lectura-estado" role="status" aria-live="polite"></span><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button></div>
 <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -412,6 +416,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 <script defer src="principiante.js"></script>
 <script defer src="voz.js"></script>
 <script defer src="sustituciones.js"></script>
+<script defer src="adaptaciones.js"></script>
 <script defer src="app.js"></script>
 
 </html>

@@ -136,7 +136,7 @@
     $('app').innerHTML='<div class="vista contenedor guia-especias"><a class="volver" href="#inicio">‹ Recetas</a><header><p class="etiqueta">La despensa de Socarrat</p><h1>Especias</h1><p>Qué le va bien a cada plato, por qué combina y cómo usarlo.</p><p>Incluimos también hierbas aromáticas y mezclas, indicadas en cada ficha. Son ideas para probar, no reglas cerradas.</p></header>'+
     '<nav class="chips" aria-label="Grupos de alimentos">'+grupos.map(g=>'<a class="chip tag" href="#especias" data-grupo="'+esc(g.id)+'">'+esc(g.nombre)+'</a>').join('')+'</nav>'+
     '<aside class="panel consejo-especias"><h2>Empieza con poco</h2><p>Las cantidades son un punto de partida para <strong>4 raciones</strong>. Elige una o dos recomendaciones por plato; no sumes todas las dosis. Prueba antes de añadir más: la frescura y la molienda cambian la intensidad.</p><p>Las especias molidas se queman con facilidad: caliéntalas brevemente a fuego suave y añade líquido. Las hierbas frescas delicadas suelen lucir más al final. Guarda los botes cerrados, lejos de luz, humedad y calor.</p></aside>'+
-    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('aroma')+'Por qué le va bien</dt><dd>'+esc(e[1])+'</dd><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(e[2])+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(e[3])+'</dd></dl></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
+    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(e[2])+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(e[3])+'</dd></dl><details class="explicacion"><summary>Expláyate · por qué pega</summary><p>'+esc(e[1])+'</p></details><button type="button" class="btn btn-sec" data-cuenta-especia>🔊 Cuéntamelo</button></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
     '<footer class="pie"><p>Guía culinaria de Socarrat. Combinaciones sugeridas y dosis orientativas.</p><p>Para ampliar: <a href="https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/herbs-spices-what-goes-with-what-food/" target="_blank" rel="noopener">combinaciones de hierbas y especias · Universidad de Delaware</a> · <a href="https://www.bbcgoodfood.com/howto/guide/how-use-storecupboard-spices" target="_blank" rel="noopener">cómo cocinar con especias · Good Food</a></p><a href="#inicio">Volver al recetario</a></footer></div>';
     $('app').onclick=(e)=>{const enlace=e.target.closest('[data-grupo]');if(!enlace)return;e.preventDefault();const destino=$('especias-'+enlace.dataset.grupo);destino.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'});destino.focus({preventScroll:true});};
   }
@@ -151,7 +151,7 @@
       '<button type="button" class="chip tag" data-categoria="'+esc(k)+'" data-valor="'+esc(v)+'" aria-pressed="'+Boolean(seleccion[k]?.includes(v))+'" aria-label="'+esc(Catalogo.categorias[k]+': '+v)+'">'+esc(v)+'</button>')).join('');
   }
   function tarjeta(r) {
-    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(r.subtitulo)+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p></article>';
+    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(r.subtitulo)+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p><button class="btn btn-sec" type="button" data-cuenta-receta="'+esc(r.id)+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(r.nombre)+'</span></button></article>';
   }
   function manejarEtiqueta(evento) {
     const b=evento.target.closest('button[data-categoria]');
@@ -216,8 +216,12 @@
 
   function renderReceta(r) {
     $('app').onclick=manejarEtiqueta;
-    E.receta = r;
+    E.base = r;
+    E.faltan = LS.get('socarrat:faltan:'+r.id,[]);
+    if(!Array.isArray(E.faltan))E.faltan=[];
     E.comensales = acotarComensales(LS.get('socarrat:comensales:' + r.id, 4));
+    E.adaptacion=window.Adaptaciones.adaptar(E.base,E.faltan,E.comensales);
+    E.receta=r=E.adaptacion.receta;
     E.modo = 'ahora';
     E.horaComer = horaDefectoComer(r);
     const total = Nucleo.duracionTotal(r);
@@ -234,11 +238,11 @@
         '<header class="receta-cab">' +
           '<a class="volver" href="#inicio">‹ Recetas</a>' +
           '<div class="ilu">' + ilustracion(r.ilustracion, 'class="ilu-svg" width="200" height="200"') + '</div>' +
-          '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(r.subtitulo) + '</p>' +
+          '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(E.faltan.length?'A tu manera, con lo que tienes en casa.':r.subtitulo) + '</p>' +
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
-          '<div class="chips"><span class="chip">' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
+          '<div class="chips"><span class="chip" data-total-receta>' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
-        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Pa tontos»</label><p>Cada paso tiene su propio botón «Pa tontos». Ábrelo solo cuando necesites ayuda. Este selector cambia únicamente lo que se lee en voz alta.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Probar voz</button><p id="estado-voz" role="status"></p></div></section>' +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Pa tontos»</label><p>Al grano por defecto. Abre «Pa tontos» o «Expláyate» si quieres más.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p></div></section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -251,9 +255,9 @@
             '<div id="aviso-muchos" class="aviso-muchos" hidden></div>' +
           '</section>' +
           '<section class="panel p-ing" aria-labelledby="h-ing">' +
-            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">¿Te falta algo? Abre la ayuda junto al ingrediente: muchas veces puedes omitirlo o aprovechar lo que tengas. Las cantidades y calorías de la ficha corresponden a la receta original.</p><div id="ing-lista"></div>' +
+            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">Marca lo que no tengas: ajustamos los pasos y la voz. Las calorías son las de la receta original.</p><div id="ajustes-ingredientes" role="status"></div><div id="ing-lista"></div>' +
             '<div class="acciones"><button id="btn-pdf" class="btn btn-sec btn-ancho">' + ICONO_DOC + '<span id="btn-pdf-txt">Descargar lista de la compra (PDF)</span></button></div>' +
-            '<div class="antes"><h3>Antes de empezar</h3><ul>' + r.antesDeEmpezar.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' +
+            '<details class="antes"><summary>Antes de empezar · expláyate</summary><ul>' + r.antesDeEmpezar.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' +
           '</section>' +
           '<section class="panel p-hor" aria-labelledby="h-hor">' +
             '<h2 id="h-hor">Horario</h2>' +
@@ -280,29 +284,66 @@
     $('btn-comenzar').addEventListener('click', comenzar);
 
     pintarIngredientesBase();
+    mostrarAdaptacion();
     actualizarIngredientes(false, 0);
     actualizarControlesComensales();
     actualizarHorario();
     E.refresco = setInterval(actualizarHorario, 30000);
   }
 
+  function mostrarAdaptacion(){
+    const a=E.adaptacion;
+    const sub=document.querySelector('.receta-cab .subtitulo');if(sub)sub.textContent=E.faltan.length?'A tu manera, con lo que tienes en casa.':E.base.subtitulo;
+    $('ajustes-ingredientes').innerHTML=a.avisos.map(t=>'<p>'+esc(t)+'</p>').join('')+a.bloqueos.map(b=>'<p><b>Nos falta '+esc(b.nombre)+'.</b> No tengo un ajuste fiable para seguir esta receta sin ello.</p><details><summary>Expláyate · opciones</summary><p>'+esc(b.texto)+'</p><a href="#inicio">Buscar otra receta</a></details>').join('');
+    $('btn-comenzar').disabled=!!a.bloqueos.length;
+    document.querySelectorAll('[data-desde-paso]').forEach(b=>b.disabled=!!a.bloqueos.length);
+  }
+  document.addEventListener('change',ev=>{
+    const b=ev.target.closest('[data-falta]');if(!b)return;
+    E.faltan=b.checked?[...new Set([...E.faltan,b.dataset.falta])]:E.faltan.filter(id=>id!==b.dataset.falta);
+    LS.set('socarrat:faltan:'+E.base.id,E.faltan);Voz.callar();
+    actualizarIngredientes(false,0);actualizarHorario();
+  });
+  document.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-cuenta-receta],[data-cuenta-paso],[data-cuenta-detalle],[data-desde-paso],[data-parar-voz],[data-cuenta-especia]');if(!b)return;
+    if(b.hasAttribute('data-parar-voz')){lector.callar();$('lectura-estado').textContent='';for(const id of ['estado-voz','ck-estado-voz'])if($(id))$(id).textContent='Lectura parada.';return;}
+    if(b.hasAttribute('data-desde-paso')){comenzar(Number(b.dataset.desdePaso));return;}
+    let texto='';
+    if(b.dataset.cuentaReceta){
+      const base=RECETAS.find(r=>r.id===b.dataset.cuentaReceta);
+      const guardado=LS.get('socarrat:faltan:'+base.id,[]);
+      const a=window.Adaptaciones.adaptar(base,Array.isArray(guardado)?guardado:[],acotarComensales(LS.get('socarrat:comensales:'+base.id,4)));
+      texto=base.nombre+'. '+(a.bloqueos.length?'Te falta un ingrediente de la base. Abre la receta para ver opciones.':(Array.isArray(guardado)&&guardado.length?'Con los cambios que has marcado.':base.subtitulo)+' Tardarás '+Nucleo.formatoDuracionVoz(Nucleo.duracionTotal(a.receta))+'. '+a.avisos.join(' ')+' Abre la receta y te voy contando cada paso.');
+    }else if(b.hasAttribute('data-cuenta-especia'))texto=b.closest('.ficha-especia').textContent.replace(/🔊 Cuéntamelo/g,'').replace(/Expláyate · por qué pega/g,'Por qué pega: ');
+    else {const k=Number(b.dataset.cuentaPaso??b.dataset.cuentaDetalle);const p=E.receta.pasos[k];texto=b.hasAttribute('data-cuenta-detalle')?window.Principiante.narracion(E.receta,p,E.comensales):p.titulo+'. '+p.texto;}
+    E.silencio=false;LS.set('socarrat:silencio',false);lector.decir(texto);
+  });
+
   function guiaPrincipiante() {
     return '<details class="guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
   }
   function ayudaPasoHTML(p) {
     const d=window.Principiante.detalle(E.receta,p,E.comensales);
-    const terminos=window.Principiante.terminosPaso(p,d.acciones);
-    return '<details class="ayuda-paso" data-ayuda-paso><summary><span aria-hidden="true">💡</span> Pa tontos <span class="ayuda-paso-sub">· Explícame este paso</span><span class="sr-only">: '+esc(p.titulo)+'</span></summary><div class="ayuda-paso-contenido"><p class="nota">Cantidades para '+esc(E.comensales)+' comensales.</p>'+
-      (d.cantidades.length?'<h5>Ingredientes de este paso</h5><ul>'+d.cantidades.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="nota">Si ya están en la olla, se reutilizan: no los añadas otra vez.</p>':'')+
-      '<h5>Haz esto</h5><p>'+esc(d.acciones)+'</p><h5>Fuego o temperatura</h5><p>'+esc(d.fuego)+'</p><h5>Cómo saber que está listo</h5><p>'+esc(d.listo)+'</p>'+
-      (terminos.length?'<div class="palabras-cocina"><h5>¿Qué significa…?</h5>'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>Pa tontos · '+esc(t.nombre)+'</summary><p>'+esc(t.texto)+'</p><p><strong>Truquito:</strong> '+esc(t.truco)+'</p></details>').join('')+'</div>':'')+
-      '<p class="nota">Tiempo orientativo: '+esc(d.tiempo)+'. Comprueba el punto antes de avanzar.</p></div></details>';
+    const cantidades=d.cantidades.length?d.cantidades:E.receta.ingredientes.filter(i=>p.texto.toLocaleLowerCase('es').includes(i.nombre.split(' ')[0].toLocaleLowerCase('es'))).map(i=>{const x=Nucleo.escalarIngrediente(i,E.comensales,E.receta.racionesBase);return x.cantidadTexto+' '+x.nombre;});
+    const directo=p.texto.replace(/\bsazona\b/gi,'echa una pizca de sal').replace(/\breserva en un plato\b/gi,'deja en un plato para luego').replace(/\brehoga\b/gi,'cocina removiendo').replace(/\bdeja reducir destapado\b/gi,'deja espesar sin tapa');
+    const terminos=window.Principiante.terminosPaso(p,d.acciones).filter(t=>!(E.base?.ingredientes||[]).some(i=>E.faltan?.includes(i.id)&&new RegExp('\\b'+i.nombre.split(' ')[0]+'\\b','i').test(t.texto+' '+t.truco)));
+    return '<details class="ayuda-paso" data-ayuda-paso><summary>💡 Pa tontos<span class="sr-only">: '+esc(p.titulo)+'</span></summary><div class="ayuda-paso-contenido">'+
+      (cantidades.length?'<p><b>Cantidad total de referencia:</b> '+esc(cantidades.join(' · '))+'</p>':'')+
+      '<p><b>Haz esto:</b> '+esc(directo)+'</p><p><b>Fuego:</b> '+esc(d.fuego)+'</p><p><b>Está listo:</b> '+esc(d.listo)+'</p>'+
+      '<button type="button" class="btn btn-sec" data-cuenta-detalle="'+E.receta.pasos.indexOf(p)+'">🔊 Cuéntamelo con detalle</button>'+
+      '<details class="explicacion"><summary>Expláyate · cómo y por qué</summary><p>'+esc(d.acciones)+'</p>'+(d.porque?'<p>'+esc(d.porque)+'</p>':'')+
+      (terminos.length?'<div class="palabras-cocina">'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>'+esc(t.nombre)+'</summary><p>'+esc(t.texto)+'</p><p><b>Truquito:</b> '+esc(t.truco)+'</p></details>').join('')+'</div>':'')+
+      '<p>Tiempo orientativo: '+esc(d.tiempo)+'. Manda el punto, no el reloj.</p></details></div></details>';
   }
+
   function actualizarPasosGuiados(){
     document.querySelectorAll('[data-guia-paso]').forEach(el=>{
       const abierto=el.querySelector('[data-ayuda-paso]')?.open;
       const terminos=[...el.querySelectorAll('[data-termino][open]')].map(t=>t.dataset.termino);
-      el.innerHTML=ayudaPasoHTML(E.receta.pasos[Number(el.dataset.guiaPaso)]);
+      const p=E.receta.pasos[Number(el.dataset.guiaPaso)];
+      const fila=el.closest('.paso');
+      if(fila){const chip=fila.querySelector('.paso-meta .chip');if(chip)chip.textContent=p.duracionSeg==null?'Sin reloj · tú confirmas':Nucleo.formatoDuracion(p.duracionSeg);fila.querySelector('.paso-original').textContent=p.texto;const consejo=fila.querySelector('.consejo');if(consejo)consejo.textContent=p.consejo||'';}
+      el.innerHTML=ayudaPasoHTML(p);
       el.querySelector('[data-ayuda-paso]').open=!!abierto;
       el.querySelectorAll('[data-termino]').forEach(t=>{t.open=terminos.includes(t.dataset.termino);});
     });
@@ -313,9 +354,9 @@
     const chip = manual ? '≈ ' + Nucleo.formatoDuracion(p.duracionEstimadaSeg) + ' · sin tiempo fijo' : Nucleo.formatoDuracion(p.duracionSeg);
     return '<li class="paso">' +
       '<div class="paso-meta"><span class="paso-hora" data-h="' + i + '">--:--</span><span class="paso-num">Paso ' + (i + 1) + '</span><span class="chip ' + (manual ? 'chip-manual' : '') + '">' + esc(chip) + '</span></div>' +
-      '<h4>' + esc(p.titulo) + '</h4><p class="paso-original">' + esc(p.texto) + '</p>' +
+      '<h4>' + esc(p.titulo) + '</h4><button type="button" class="btn btn-sec" data-cuenta-paso="'+i+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(p.titulo)+'</span></button><button type="button" class="btn btn-sec" data-desde-paso="'+i+'">Seguir desde aquí</button><p class="paso-original">' + esc(p.texto) + '</p>' +
       '<div data-guia-paso="'+i+'">'+ayudaPasoHTML(p)+'</div>' +
-      (p.consejo ? '<div class="consejo paso-original"><b>Consejo</b>' + esc(p.consejo) + '</div>' : '') +
+      (p.consejo ? '<details class="explicacion"><summary>Expláyate · un truco</summary><div class="consejo">' + esc(p.consejo) + '</div></details>' : '') +
       '</li>';
   }
 
@@ -325,12 +366,12 @@
   }
 
   function pintarIngredientesBase() {
-    const grupos = Nucleo.agruparPorSeccion(lineasEscaladas());
+    const grupos = Nucleo.agruparPorSeccion(E.base.ingredientes.map(i=>Nucleo.escalarIngrediente(i,E.comensales,E.base.racionesBase)));
     $('ing-lista').innerHTML = grupos.map((g) =>
       '<div class="ing-seccion"><h3>' + esc(g.seccion) + '</h3>' +
       g.lineas.map((l) =>
         '<div class="ing-fila"><span class="cant"><span class="cant-in" data-cant="' + esc(l.id) + '"></span></span>' +
-        '<div class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
+        '<div class="ing-nombre"><label class="no-tengo"><input type="checkbox" data-falta="'+esc(l.id)+'" '+(E.faltan.includes(l.id)?'checked':'')+'> No tengo<span class="sr-only"> '+esc(l.nombre)+'</span></label><span data-nombre="' + esc(l.id) + '"></span>' +
         (l.nota ? ' <span class="nota">' + esc(l.nota) + '</span>' : '') +
         (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Pa tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details><details class="falta-ingrediente"><summary>¿Te falta '+esc(l.nombre.toLocaleLowerCase('es'))+'?</summary><div data-alternativa="'+esc(l.id)+'"></div></details></div></div>'
       ).join('') + '</div>'
@@ -339,23 +380,31 @@
 
   // sentido: +1 sube, -1 baja, 0 sin animación
   function actualizarIngredientes(animar, sentido) {
-    lineasEscaladas().forEach((l) => {
+    E.adaptacion=window.Adaptaciones.adaptar(E.base,E.faltan,E.comensales);
+    E.receta=E.adaptacion.receta;
+    E.base.ingredientes.map(i=>Nucleo.escalarIngrediente(i,E.comensales,E.base.racionesBase)).forEach((l) => {
       const c = document.querySelector('[data-cant="' + l.id + '"]');
       const n = document.querySelector('[data-nombre="' + l.id + '"]');
-      if (n) n.textContent = l.nombre;
+      if (n) n.textContent = E.faltan.includes(l.id)?l.nombre+' · marcado como no disponible':l.nombre;
       const medida=document.querySelector('[data-medida="'+l.id+'"]');
-      if(medida)medida.textContent=window.Principiante.medida(E.receta.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase);
+      if(medida)medida.textContent=window.Principiante.medida(E.base.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase);
       const alternativa=document.querySelector('[data-alternativa="'+l.id+'"]');
-      if(alternativa){const a=window.Sustituciones.alternativa(E.receta,E.receta.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><p>'+esc(a.haz)+'</p><p><b>Qué cambia:</b> '+esc(a.cambia)+'</p><p><b>En los pasos:</b> '+esc(a.pasos)+'</p>';}
+      if(alternativa){const a=window.Sustituciones.alternativa(E.base,E.base.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><details><summary>Expláyate</summary><p>'+esc(a.haz)+'</p><p><b>Qué cambia:</b> '+esc(a.cambia)+'</p><p>'+esc(a.pasos)+'</p></details>';}
       if (!c) return;
-      if (c.textContent === l.cantidadTexto) return;
-      c.textContent = l.cantidadTexto;
+      const activo=E.receta.ingredientes.find(i=>i.id===l.id);
+      const cantidad=E.faltan.includes(l.id)&&!activo?'—':l.cantidadTexto;
+      if(medida&&E.faltan.includes(l.id))medida.textContent=activo?window.Principiante.medida(activo,E.comensales,E.receta.racionesBase):'Este ingrediente lo saltamos: no tienes que medirlo.';
+      if (c.textContent === cantidad) return;
+      c.textContent = cantidad;
       c.classList.remove('rueda-arriba', 'rueda-abajo');
       if (animar && sentido && !sinMovimiento()) {
         void c.offsetWidth;
         c.classList.add(sentido > 0 ? 'rueda-arriba' : 'rueda-abajo');
       }
     });
+    mostrarAdaptacion();
+    const total=document.querySelector('[data-total-receta]');if(total)total.textContent=Nucleo.formatoDuracion(Nucleo.duracionTotal(E.receta));
+    document.querySelectorAll('.fase').forEach(f=>{const indices=[...f.querySelectorAll('[data-guia-paso]')].map(e=>Number(e.dataset.guiaPaso));f.querySelector('.fase-cab .chip').textContent=Nucleo.formatoDuracion(indices.reduce((sum,k)=>sum+Nucleo.duracionPaso(E.receta.pasos[k]),0));});
     actualizarPasosGuiados();
     const av = $('aviso-muchos');
     const aviso = E.receta.avisoMuchos;
@@ -557,7 +606,7 @@
   let estadoVoz='';
   const lector=window.VozEspanola.crear(window.speechSynthesis,window.SpeechSynthesisUtterance,(texto)=>{
     estadoVoz=texto;
-    for(const id of ['estado-voz','ck-estado-voz'])if($(id))$(id).textContent=texto;
+    for(const id of ['estado-voz','ck-estado-voz','lectura-estado'])if($(id))$(id).textContent=texto;
   });
   lector.seleccionar(LS.get('socarrat:voz',''));
   const Voz={decir(texto,retraso){if(!E.silencio)lector.decir(texto,retraso);},callar(){lector.callar();}};
@@ -566,7 +615,7 @@
     const voces=lector.listar(),preferida=LS.get('socarrat:voz','');
     select.innerHTML='<option value="">Español · selección automática</option>'+voces.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
     select.value=voces.some(v=>v.voiceURI===preferida)?preferida:'';
-    $('estado-voz').textContent=estadoVoz||(voces.length?'Se utilizará una voz en español.':'Esperando voces del dispositivo. Puedes pulsar «Probar voz».');
+    $('estado-voz').textContent=estadoVoz||(voces.length?'Se utilizará una voz en español.':'Pulsa «Cuéntamelo» para probar el sonido.');
   }
   try { speechSynthesis.addEventListener('voiceschanged',prepararVoces); } catch(e) { /* sin síntesis */ }
 
@@ -586,11 +635,15 @@
     } catch (e) { wakeLock = null; }
   }
 
-  function comenzar() {
+  function comenzar(desde=0) {
+    if(E.adaptacion?.bloqueos.length)return;
+    if(typeof desde!=='number')desde=0;
     Audio.iniciar();
     const v = Number(window.SOCARRAT_VELOCIDAD) || 1;
     indicePintado = -1; ultimoSegEta = -1;
-    aplicar(Nucleo.cocinaInicial(E.receta, Date.now(), v), true);
+    let inicio=Nucleo.cocinaInicial(E.receta,Date.now(),v);
+    if(desde>0)inicio=Nucleo.cocinaReducir({...inicio.estado,indice:desde},{tipo:'REINICIAR_PASO',ahora:Date.now()});
+    aplicar(inicio,true);
     abrirOverlay(); pedirWakeLock();
     try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignorar */ }
     clearInterval(intervalo);
@@ -601,7 +654,7 @@
 
   function despachar(tipo) {
     if (!C) return;
-    aplicar(Nucleo.cocinaReducir(C, { tipo, ahora: Date.now() }));
+    aplicar(Nucleo.cocinaReducir(C, { tipo, ahora: Date.now() }),tipo!=='TICK');
   }
 
   function aplicar(r, primero) {
@@ -745,7 +798,9 @@
     });
     $('ck-anterior').addEventListener('click', () => despachar('ANTERIOR'));
     $('ck-siguiente-btn').addEventListener('click', () => despachar('SIGUIENTE'));
-    $('ck-voz').addEventListener('click', () => despachar('REPETIR_VOZ'));
+    $('ck-voz').addEventListener('click', () => {E.silencio=false;LS.set('socarrat:silencio',false);despachar('REPETIR_VOZ');});
+    $('ck-repetir-final').addEventListener('click',()=>despachar('REINICIAR_PASO'));
+    $('ck-reset').addEventListener('click',()=>despachar('REINICIAR_PASO'));
     $('ck-mas').addEventListener('click', () => despachar('MAS_TIEMPO'));
     $('ck-silencio').addEventListener('click', alternarSilencio);
     $('ck-salir').addEventListener('click', intentarSalir);

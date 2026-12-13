@@ -184,6 +184,7 @@ function punto(r,p,indice){
  return 'Completa estas acciones concretas antes de avanzar: '+p.texto.replace(/Pulsa «Hecho»[^.]*\.?/g,'');
 }
 function detalle(r,p,n){
+ if(p.guia)return p.guia;
  const indice=r.pasos.indexOf(p);if(indice<0)throw new Error('Paso ajeno a la receta');
  const manual=guias[r.id]?.[indice];
  if(manual)return {acciones:resolver(r,manual[0],n),fuego:manual[1],listo:manual[2],cantidades:[],tiempo:N.formatoDuracion(N.duracionPaso(p))};

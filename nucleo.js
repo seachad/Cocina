@@ -278,6 +278,8 @@
       case 'ANTERIOR':
         if (st === 'terminado') return sinCambios;
         return iniciarPaso(est, Math.max(0, est.indice - 1), ahora);
+      case 'REINICIAR_PASO':
+        return iniciarPaso(est, est.indice, ahora);
       case 'MAS_TIEMPO': {
         const extra = 60000 / est.velocidad;
         if (st === 'corriendo') {

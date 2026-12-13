@@ -42,3 +42,12 @@ El buscador reconoce equivalencias culinarias explícitas (por ejemplo, carrilla
 ## Procedimiento común de Games
 
 Para regularizar el despliegue, publicar cambios o incorporar aplicaciones nuevas, seguir el [procedimiento común de Games](https://github.com/seachad/Cocina/blob/main/docs/CLOUDFLARE_GAMES.md). Incluye el inventario de los cinco sitios, credenciales por repositorio, plantilla de publicación, alta de proyectos, comprobaciones funcionales y recuperación. Un flujo correcto debe haber ejecutado la publicación; un paso omitido no acredita un despliegue.
+
+
+## Ingredientes disponibles, lectura y reloj (13/12/2026)
+
+«No tengo» guarda los ingredientes ausentes por receta en este navegador. `adaptaciones.js` crea una copia con pasos, guía y lectura coherentes; el PDF usa la lista adaptada. Las carrilleras admiten combinaciones de verduras, sal y romero ausentes, y agua en lugar de caldo. En otras recetas se sustituyen caldos por agua y se automatizan solo omisiones que pueden reescribirse sin perder acciones. Si no hay adaptación fiable, se explican opciones y se impide comenzar con instrucciones incompatibles. No se recalculan calorías ni etiquetas nutricionales; se avisa de que corresponden al original.
+
+Las tarjetas de recetas y especias y los pasos tienen «Cuéntamelo». La ayuda breve conserva cantidades de referencia, fuego y punto; «Expláyate» abre las instrucciones largas y los motivos. La voz se solicita directamente desde el toque. Si el navegador no enumera voces se pide `es-ES`; si enumera solo voces de otros idiomas, se informa en lugar de elegir inglés. Los errores y el arranque sin respuesta se muestran en pantalla. El sonido real sigue dependiendo de las voces y del volumen del dispositivo.
+
+«Seguir desde aquí» arranca el modo cocina en el paso elegido. «Reiniciar este paso desde ahora» repone su duración original y recalcula la hora de fin; en un paso manual reinicia el tiempo transcurrido. Las pruebas cubren faltas combinadas, restauración, cantidades, voz y reinicio estando en marcha, pausado o terminado.

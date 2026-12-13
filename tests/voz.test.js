@@ -8,9 +8,14 @@ class Frase{constructor(texto){this.text=texto;}}
 test('prefiere España, permite otra voz española y nunca elige inglés',()=>{
  assert.equal(V.elegir([en,mx,es]),es);assert.equal(V.elegir([en,es,mx],'mx'),mx);assert.equal(V.elegir([en]),null);assert.equal(V.elegir([en,mx],'en'),mx);
 });
-test('espera voiceschanged y fija voz e idioma españoles en cada lectura',async()=>{
- const e=entorno([]),v=V.crear(e.s,Frase);v.decir('Añade treinta mililitros');await esperar();assert.equal(e.emitidas.length,0);
- e.cambiar([en,es]);assert.equal(e.emitidas.length,1);assert.equal(e.emitidas[0].voice,es);assert.equal(e.emitidas[0].lang,'es-ES');v.callar();
+test('arranca dentro del toque y pide español aunque el móvil no enumere las voces',()=>{
+ const e=entorno([]),v=V.crear(e.s,Frase);v.decir('Añade treinta mililitros');
+ assert.equal(e.emitidas.length,1);assert.equal(e.emitidas[0].lang,'es-ES');assert.equal(e.emitidas[0].voice,undefined);
+ e.cambiar([en,es]);assert.equal(e.emitidas.length,1);v.decir('Otra frase');assert.equal(e.emitidas[1].voice,es);v.callar();
+});
+test('una voz española aparece tarde y permite recuperar la lectura pendiente',()=>{
+ const e=entorno([en]),v=V.crear(e.s,Frase);v.decir('Prueba');assert.equal(e.emitidas.length,0);
+ e.cambiar([es]);assert.equal(e.emitidas.length,1);assert.equal(e.emitidas[0].voice,es);v.callar();
 });
 test('si solo existe voz inglesa no lee con esa voz; cancelar evita lectura tardía',async()=>{
  const e=entorno([en]),mensajes=[],v=V.crear(e.s,Frase,x=>mensajes.push(x));v.decir('Prueba');await esperar();assert.equal(e.emitidas.length,0);assert.ok(mensajes.some(x=>/español/.test(x)));
@@ -18,4 +23,11 @@ test('si solo existe voz inglesa no lee con esa voz; cancelar evita lectura tard
 });
 test('repetir cancela frases pendientes y conserva la selección española',async()=>{
  const e=entorno([en,es,mx]),v=V.crear(e.s,Frase);v.seleccionar('mx');v.decir('Vieja',100);v.decir('Nueva');await esperar();assert.equal(e.emitidas.length,1);assert.equal(e.emitidas[0].text,'Nueva');assert.equal(e.emitidas[0].voice,mx);v.callar();
+});
+test('reanuda la síntesis pausada y muestra errores sin mezclar lecturas canceladas',()=>{
+ const e=entorno([es]),mensajes=[];let reanudadas=0;e.s.paused=true;e.s.resume=()=>reanudadas++;
+ const v=V.crear(e.s,Frase,t=>mensajes.push(t));v.decir('Uno');assert.equal(reanudadas,1);
+ const anterior=e.emitidas[0];v.decir('Dos');anterior.onerror({error:'canceled'});
+ assert.equal(mensajes.at(-1),'Preparando la lectura en español…');
+ e.emitidas[1].onerror({error:'not-allowed'});assert.match(mensajes.at(-1),/Toca «Cuéntamelo»/);v.callar();
 });
