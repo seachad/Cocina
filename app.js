@@ -118,13 +118,23 @@
     try { $('app').focus({ preventScroll: true }); } catch (e) { /* ignorar */ }
   }
 
+  function iconoEspecia(tipo) {
+    const trazos={
+      aroma:'<path d="M8 20c-4-4 4-5 0-9M16 20c-4-4 4-5 0-9M12 12c-4-4 4-5 0-9"/>',
+      cantidad:'<ellipse cx="16" cy="7" rx="4" ry="5" transform="rotate(40 16 7)"/><path d="m13 11-9 10"/>',
+      momento:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+      bote:'<path d="M8 3h8v4H8zM8 7l-2 4v9h12v-9l-2-4M6 13h12M6 17h12"/>'
+    };
+    return '<svg class="icono-especia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+trazos[tipo]+'</svg>';
+  }
+
   function renderEspecias() {
     $('app').onclick=null;
     const grupos=window.GUIA_ESPECIAS;
     $('app').innerHTML='<div class="vista contenedor guia-especias"><a class="volver" href="#inicio">‹ Recetas</a><header><p class="etiqueta">La despensa de Socarrat</p><h1>Especias</h1><p>Qué le va bien a cada plato, por qué combina y cómo usarlo.</p><p>Incluimos también hierbas aromáticas y mezclas, indicadas en cada ficha. Son ideas para probar, no reglas cerradas.</p></header>'+
     '<nav class="chips" aria-label="Grupos de alimentos">'+grupos.map(g=>'<a class="chip tag" href="#especias" data-grupo="'+esc(g.id)+'">'+esc(g.nombre)+'</a>').join('')+'</nav>'+
     '<aside class="panel consejo-especias"><h2>Empieza con poco</h2><p>Las cantidades son un punto de partida para <strong>4 raciones</strong>. Elige una o dos recomendaciones por plato; no sumes todas las dosis. Prueba antes de añadir más: la frescura y la molienda cambian la intensidad.</p><p>Las especias molidas se queman con facilidad: caliéntalas brevemente a fuego suave y añade líquido. Las hierbas frescas delicadas suelen lucir más al final. Guarda los botes cerrados, lejos de luz, humedad y calor.</p></aside>'+
-    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta"><h3>'+esc(e[0])+'</h3><dl><dt>Por qué le va bien</dt><dd>'+esc(e[1])+'</dd><dt>Cantidad para empezar</dt><dd>'+esc(e[2])+'</dd><dt>Cuándo añadirla</dt><dd>'+esc(e[3])+'</dd></dl></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
+    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('aroma')+'Por qué le va bien</dt><dd>'+esc(e[1])+'</dd><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(e[2])+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(e[3])+'</dd></dl></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
     '<footer class="pie"><p>Guía culinaria de Socarrat. Combinaciones sugeridas y dosis orientativas.</p><p>Para ampliar: <a href="https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/herbs-spices-what-goes-with-what-food/" target="_blank" rel="noopener">combinaciones de hierbas y especias · Universidad de Delaware</a> · <a href="https://www.bbcgoodfood.com/howto/guide/how-use-storecupboard-spices" target="_blank" rel="noopener">cómo cocinar con especias · Good Food</a></p><a href="#inicio">Volver al recetario</a></footer></div>';
     $('app').onclick=(e)=>{const enlace=e.target.closest('[data-grupo]');if(!enlace)return;e.preventDefault();const destino=$('especias-'+enlace.dataset.grupo);destino.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'});destino.focus({preventScroll:true});};
   }

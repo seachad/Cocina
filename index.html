@@ -106,6 +106,20 @@ svg { max-width:100%; }
 .grupo-especias { padding:28px 0; scroll-margin-top:20px; }
 .grupo-especias h2 { color:var(--azafran-claro); font-size:var(--t-h2); }
 .grupo-especias h3 { font-size:24px; }
+.grupo-especias .rejilla { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:20px; }
+.grupo-especias .ficha-especia { min-width:0; gap:8px; padding:24px; }
+.ficha-especia h3 { display:flex; align-items:center; gap:14px; line-height:1.25; }
+.icono-especia { width:21px; height:21px; flex:none; }
+.emblema-especia { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; flex:none; border-radius:14px; background:var(--mar-800); border:1px solid var(--mar-500); color:var(--azafran-claro); }
+.emblema-especia .icono-especia { width:27px; height:27px; }
+.grupo-especias dt { display:flex; align-items:center; gap:9px; }
+.grupo-especias dd { padding-left:30px; }
+@media (max-width:640px) {
+ .grupo-especias .rejilla { grid-template-columns:minmax(0,1fr); gap:16px; }
+ .grupo-especias .ficha-especia { padding:20px; }
+ .grupo-especias dd { padding-left:0; }
+}
+
 .grupo-especias dl { margin:0; }
 .grupo-especias dt { font-weight:700; font-size:16px; color:var(--azafran-claro); margin-top:16px; }
 .grupo-especias dd { margin:6px 0 0; font-size:18px; }
