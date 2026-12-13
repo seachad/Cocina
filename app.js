@@ -238,7 +238,7 @@
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip">' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
-        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Pa tontos</strong> · Quiero que me lo expliques todo</label><p>Actívalo para ver medidas caseras, potencias del fuego y explicaciones junto a cada paso.</p>'+guiaPrincipiante()+'</section>' +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Pa tontos</strong> · Quiero que me lo expliques todo</label><p>Actívalo para ver medidas caseras, potencias del fuego y explicaciones junto a cada paso.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Probar voz</button><p id="estado-voz" role="status"></p></div></section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -268,6 +268,9 @@
       '<div class="barra-comenzar"><button id="btn-comenzar" class="btn">Comenzar</button><small id="barra-fin"></small></div>';
 
     $('modo-principiante').addEventListener('change', (ev) => { E.principiante=ev.target.checked; LS.set('socarrat:principiante',E.principiante); document.documentElement.classList.toggle('modo-principiante',E.principiante); });
+    prepararVoces();
+    $('voz-espanola').addEventListener('change',ev=>{LS.set('socarrat:voz',ev.target.value);lector.seleccionar(ev.target.value);});
+    $('probar-voz').addEventListener('click',()=>lector.decir('Hola. Vamos a cocinar paso a paso. Pon el fuego al cinco y añade una cucharada de aceite.'));
     $('menos').addEventListener('click', () => cambiarComensales(-1));
     $('mas').addEventListener('click', () => cambiarComensales(1));
     $('modo-ahora').addEventListener('click', () => setModo('ahora'));
@@ -284,10 +287,16 @@
   }
 
   function guiaPrincipiante() {
-    return '<div class="ayuda-principiante guia-principiante"><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></div>';
+    return '<details class="ayuda-principiante guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
   }
   function ayudaPasoHTML(p) {
-    return '<aside class="ayuda-principiante ayuda-paso"><h5>Pa tontos · cómo hacerlo</h5><ul>'+window.Principiante.ayudas(p).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></aside>';
+    const d=window.Principiante.detalle(E.receta,p,E.comensales);
+    return '<aside class="ayuda-principiante ayuda-paso"><h5>Pa tontos · '+esc(E.comensales)+' comensales</h5>'+
+      (d.cantidades.length?'<h6>Ingredientes de este paso</h6><ul>'+d.cantidades.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="nota">Si ya están en la olla, se reutilizan: no los añadas otra vez.</p>':'')+
+      '<h6>Haz esto</h6><p>'+esc(d.acciones)+'</p><h6>Fuego o temperatura</h6><p>'+esc(d.fuego)+'</p><h6>Cómo saber que está listo</h6><p>'+esc(d.listo)+'</p><p class="nota">Tiempo orientativo: '+esc(d.tiempo)+'. Comprueba el punto antes de avanzar.</p></aside>';
+  }
+  function actualizarPasosGuiados(){
+    document.querySelectorAll('[data-guia-paso]').forEach(el=>{el.innerHTML=ayudaPasoHTML(E.receta.pasos[Number(el.dataset.guiaPaso)]);});
   }
 
   function pasoHTML(p, i) {
@@ -295,9 +304,9 @@
     const chip = manual ? '≈ ' + Nucleo.formatoDuracion(p.duracionEstimadaSeg) + ' · sin tiempo fijo' : Nucleo.formatoDuracion(p.duracionSeg);
     return '<li class="paso">' +
       '<div class="paso-meta"><span class="paso-hora" data-h="' + i + '">--:--</span><span class="paso-num">Paso ' + (i + 1) + '</span><span class="chip ' + (manual ? 'chip-manual' : '') + '">' + esc(chip) + '</span></div>' +
-      '<h4>' + esc(p.titulo) + '</h4><p>' + esc(p.texto) + '</p>' +
-      ayudaPasoHTML(p) +
-      (p.consejo ? '<div class="consejo"><b>Consejo</b>' + esc(p.consejo) + '</div>' : '') +
+      '<h4>' + esc(p.titulo) + '</h4><p class="paso-original">' + esc(p.texto) + '</p>' +
+      '<div data-guia-paso="'+i+'">'+ayudaPasoHTML(p)+'</div>' +
+      (p.consejo ? '<div class="consejo paso-original"><b>Consejo</b>' + esc(p.consejo) + '</div>' : '') +
       '</li>';
   }
 
@@ -336,6 +345,7 @@
         c.classList.add(sentido > 0 ? 'rueda-arriba' : 'rueda-abajo');
       }
     });
+    actualizarPasosGuiados();
     const av = $('aviso-muchos');
     const aviso = E.receta.avisoMuchos;
     if (av && aviso) {
@@ -533,36 +543,21 @@
   };
 
   // ---------- 7.7 Voz ----------
-  const Voz = {
-    voz: null, temporizador: 0,
-    elegir() {
-      try {
-        const vs = speechSynthesis.getVoices();
-        this.voz = vs.find((v) => /^es[-_]ES/i.test(v.lang)) || vs.find((v) => /^es/i.test(v.lang)) || null;
-      } catch (e) { /* sin voces */ }
-    },
-    decir(texto, retrasoMs) {
-      if (E.silencio || typeof speechSynthesis === 'undefined') return;
-      clearTimeout(this.temporizador);
-      const hablar = () => {
-        try {
-          const u = new SpeechSynthesisUtterance(texto);
-          u.lang = 'es-ES'; if (this.voz) u.voice = this.voz;
-          u.rate = 1; u.pitch = 1;
-          speechSynthesis.speak(u);
-        } catch (e) { /* ignorar */ }
-      };
-      try { speechSynthesis.cancel(); } catch (e) { /* ignorar */ }
-      if (retrasoMs > 0) this.temporizador = setTimeout(hablar, retrasoMs);
-      else hablar();
-    },
-    callar() {
-      clearTimeout(this.temporizador);
-      try { speechSynthesis.cancel(); } catch (e) { /* ignorar */ }
-    }
-  };
-  Voz.elegir();
-  try { speechSynthesis.addEventListener('voiceschanged', () => Voz.elegir()); } catch (e) { /* ignorar */ }
+  let estadoVoz='';
+  const lector=window.VozEspanola.crear(window.speechSynthesis,window.SpeechSynthesisUtterance,(texto)=>{
+    estadoVoz=texto;
+    for(const id of ['estado-voz','ck-estado-voz'])if($(id))$(id).textContent=texto;
+  });
+  lector.seleccionar(LS.get('socarrat:voz',''));
+  const Voz={decir(texto,retraso){if(!E.silencio)lector.decir(texto,retraso);},callar(){lector.callar();}};
+  function prepararVoces(){
+    const select=$('voz-espanola');if(!select)return;
+    const voces=lector.listar(),preferida=LS.get('socarrat:voz','');
+    select.innerHTML='<option value="">Español · selección automática</option>'+voces.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
+    select.value=voces.some(v=>v.voiceURI===preferida)?preferida:'';
+    $('estado-voz').textContent=estadoVoz||(voces.length?'Se utilizará una voz en español.':'Esperando voces del dispositivo. Puedes pulsar «Probar voz».');
+  }
+  try { speechSynthesis.addEventListener('voiceschanged',prepararVoces); } catch(e) { /* sin síntesis */ }
 
   // ---------- 7.8 Modo cocina ----------
   let C = null;
@@ -611,7 +606,7 @@
       switch (e.tipo) {
         case 'fin': Audio.fin(0); desfase = 0.8; hubo = true; break;
         case 'campana': Audio.campana(desfase, primero ? 0.6 : 1); break;
-        case 'voz': Voz.decir(e.texto, (primero || !hayCampana) ? 0 : (hubo ? 1700 : 900)); break;
+        case 'voz': Voz.decir(E.principiante&&C&&C.estado!=='terminado'?window.Principiante.narracion(C.receta,C.receta.pasos[C.indice],E.comensales):e.texto, (primero || !hayCampana) ? 0 : (hubo ? 1700 : 900)); break;
         case 'tic': Audio.tic(e.agudo); break;
         case 'fanfarria': Audio.fanfarria(desfase); break;
         case 'callar': Voz.callar(); break;
@@ -644,12 +639,12 @@
     setTxt($('ck-fase'), p.fase === 'preparacion' ? 'Preparación previa' : 'Ejecución');
     if (indicePintado !== C.indice) {
       indicePintado = C.indice;
-      setTxt($('ck-titulo'), p.titulo);
-      setTxt($('ck-texto'), p.texto);
+      setTxt($('ck-titulo'), E.principiante&&p.id==='flambear'?'Cocina el brandy sin flambear':p.titulo);
+      setTxt($('ck-texto'), E.principiante?'':p.texto);
       $('ck-ayuda-principiante').innerHTML=ayudaPasoHTML(p);
       reiniciarAnimacion($('ck-titulo')); reiniciarAnimacion($('ck-texto'));
       const cons = $('ck-consejo');
-      if (p.consejo) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(p.consejo); } else { cons.hidden = true; cons.textContent = ''; }
+      if (p.consejo && !E.principiante) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(p.consejo); } else { cons.hidden = true; cons.textContent = ''; }
       const sig = pasos[C.indice + 1];
       setTxt($('ck-siguiente'), sig ? 'Después: ' + sig.titulo + ' · ' + Nucleo.formatoDuracion(Nucleo.duracionPaso(sig)) : 'Último paso');
       const manual = p.duracionSeg == null;

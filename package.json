@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check recetas.js && node --check nucleo.js && node --check app.js && node --check scripts/build.mjs && node --check recetas-extra.js && node --check catalogo.js && node --check especias.js && node --check principiante.js",
-    "test": "node --test tests/nucleo.test.js tests/recetas.test.js tests/cocina.test.js tests/catalogo.test.js tests/principiante.test.js",
+    "check": "node --check recetas.js && node --check nucleo.js && node --check app.js && node --check scripts/build.mjs && node --check recetas-extra.js && node --check catalogo.js && node --check especias.js && node --check principiante.js && node --check pasos-guiados.js && node --check voz.js",
+    "test": "node --test tests/nucleo.test.js tests/recetas.test.js tests/cocina.test.js tests/catalogo.test.js tests/principiante.test.js tests/voz.test.js",
     "dev": "npm run build && npx wrangler dev",
     "deploy": "npm run build && npx wrangler deploy"
   },

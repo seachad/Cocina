@@ -71,5 +71,131 @@ function ayudas(p){
  if(!a.length)a.push('Deja a mano los ingredientes de este paso y sigue las acciones en el orden escrito. Si falta alcanzar la textura que se pide, continúa vigilando: el reloj es una guía, no una prueba de que esté listo.');
  return a;
 }
-const api={medida,ayudas,volumen};root.Principiante=api;if(typeof module==='object'&&module.exports)module.exports=api;
+// Detalles vinculados a la receta y al paso actual, no consejos de palabras sueltas.
+const guias=typeof module==='object'&&module.exports?require('./pasos-guiados.js'):root.PasosGuiados;
+const formasPaso=s=>{const p=normal(s);return [p,p.replace(/s$/,''),p.replace(/es$/,''),p.replace(/ces$/,'z')];};
+function nombreClave(i){
+ return normal(i.nombre).replace(/^(filetes? de |pechuga de |corazones de |semillas de |copos de |hoja de )/,'').split(' ')[0];
+}
+function relacionados(r,p){
+ const t=normal(p.texto+' '+p.titulo),tokens=t.match(/[a-z]+/g)||[];
+ return r.ingredientes.filter(i=>{
+  const clave=nombreClave(i),formas=formasPaso(clave);
+  const nombre=normal(i.nombre);
+  if(nombre.includes('hueso de jamon'))return /jamon/.test(t);
+  if(clave==='agua'&&/anade (?:un poco de |mas |agua caliente si)|si.*agua/.test(t)&&!/con el agua|agua fria|agua medida|con agua/.test(t))return false;
+  if(/^(zumo|salsa|extracto) de /.test(nombre)){const sabor=nombre.split(' de ')[1].split(' ')[0];if(tokens.some(w=>formasPaso(w).some(f=>formasPaso(sabor).includes(f))))return true;}
+  if(i.alGusto)return /\bsal(?:a|pimienta)?\b/.test(t);
+  if(tokens.some(w=>formasPaso(w).some(f=>formas.includes(f))))return true;
+  if(/\bcarne\b/.test(t)&&/^(pollo|pavo|ternera|cerdo|cordero|conejo|carrillera|solomillo|morcillo)/.test(clave))return true;
+  if(/\b(?:verduras|hortalizas)\b/.test(t)&&/^(cebolla|cebolleta|zanahoria|calabacin|pimiento|patata|calabaza|puerro|berenjena|brocoli|repollo)/.test(clave))return true;
+  if(/\b(?:pescado|filetes)\b/.test(t)&&/^(lubina|dorada|trucha|salmon|merluza|rodaballo|bacalao)/.test(clave))return true;
+  if(/\bcompango\b/.test(t)&&/^(chorizo|morcilla|panceta)/.test(clave))return true;
+  return false;
+ });
+}
+function cantidad(r,i,n,factor=1){
+ const q=N.escalarValor(i,n,r.racionesBase);
+ if(q==null)return (i.textoFijo||'una pizca al gusto')+' de '+i.nombre;
+ const texto=i.unidad==='ud'?num(q*factor)+' unidad(es) de '+i.nombre:i.unidad==='ml'?num(q*factor)+' ml de '+i.nombre:N.formatearCantidad(q*factor,i.unidad)+' de '+i.nombre;
+ return texto+(i.unidad==='ml'?' (≈ '+volumen(q*factor)+')':'');
+}
+function resolver(r,texto,n){
+ return texto.replace(/\{([\w-]+)(?::([\d.]+))?\}/g,(_,id,f)=>{
+  const i=r.ingredientes.find(x=>x.id===id);if(!i)throw new Error('Ingrediente inexistente: '+r.id+'/'+id);
+  return cantidad(r,i,n,f?Number(f):1);
+ });
+}
+// Fracciones por receta y paso (índices desde cero). No se repite el total cuando se divide.
+const repartos={
+ 'natillas-de-vainilla':{'0:leche':1/6,'1:leche':5/6},
+ 'flan-de-huevo':{'1:azucar':1/3,'2:azucar':2/3},
+ 'trufas-de-datiles-y-cacao':{'1:cacao':0.5,'2:cacao':0.5},
+ 'calabacines-rellenos-al-horno':{'1:aceite':1/3,'2:aceite':2/3},
+ 'champinones-rellenos-al-horno':{'1:queso':0.5,'2:queso':0.5},
+ 'salmon-al-horno-con-naranja':{'1:zumo':0.5,'2:zumo':0.5},
+ 'rodaballo-al-horno':{'2:aceite':0.5,'3:aceite':0.5},
+ 'pollo-al-limon':{'2:aceite':1},
+ 'cocido-madrileno':{'8:agua':1/3}
+};
+function parte(r,p,i,indice){
+ const clave=nombreClave(i),t=normal(p.texto);
+ const definida=repartos[r.id]?.[indice+':'+clave];if(definida!=null)return definida;
+ if(clave==='aceite'){
+  if(/mitad del aceite/.test(t)&&!/resto del aceite/.test(t))return 0.5;
+  if(/resto del aceite|aceite restante/.test(t)&&r.pasos.slice(0,indice).some(x=>/mitad del aceite/.test(normal(x.texto))))return 0.5;
+ }
+ return 1;
+}
+function hornoPrevio(r,indice){
+ let temperatura=null;
+ for(const p of r.pasos.slice(0,indice+1)){
+  const m=p.texto.match(/(?:horno a|hornea a|hornea[^.]*a)\s*(\d{2,3})\s*°C/i);
+  if(m)temperatura=m[1];
+ }
+ return temperatura;
+}
+const fuegosConcretos={
+ 'paella-valenciana':{pimenton:'2/10 durante 30 segundos. Ten el agua medida al lado y añádela inmediatamente después.',arroz:'7/10 al añadir y repartir el arroz. No remuevas después.',suave:'3/10 durante unos 10 minutos: debe burbujear suavemente hasta absorber el caldo.'},
+ 'lentejas-estofadas':{comprobar:'3/10 mientras compruebas. Apaga solo cuando lentejas y patatas estén tiernas.'},
+ 'espinacas-con-garbanzos':{'paso-3':'6/10 para saltear las espinacas; 0/10 y sartén apartada al añadir pimentón; después 3/10 durante 12 minutos con los garbanzos.'},
+ 'bacalao-con-garbanzos':{'paso-2':'4/10 para pochar la cebolla. Aparta la olla y pon 0/10 antes de incorporar el pimentón.'},
+ 'tofu-con-verduras':{'paso-4':'5/10 durante 3 minutos al devolver el tofu y añadir la soja.'},
+ 'risotto-de-setas':{'paso-3':'5/10: añade caldo caliente por tandas y remueve. Baja a 4 si se pega antes de absorber el caldo.'},
+ 'arroz-con-leche':{'paso-3':'2/10 durante 5 minutos al incorporar el azúcar; remueve para que no se pegue.'},
+ 'cordero-al-horno':{punto:'Saca la fuente para medir. Si falta cocción, vuelve al horno a 200 °C y revisa cada 5 minutos; si ya está tierno, apágalo.'}
+};
+function calor(r,p,indice){
+ if(fuegosConcretos[r.id]?.[p.id])return fuegosConcretos[r.id][p.id];
+ const t=normal(p.texto),titulo=normal(p.titulo),horno=hornoPrevio(r,indice);
+ // La temperatura del centro de una pieza nunca es la consigna del horno.
+ if(/hornea|horno a|asa |asar/.test(t)&&horno)return 'Horno a '+horno+' °C'+(/calor arriba y abajo/.test(t)?', calor arriba y abajo':'')+'. Placa apagada salvo las operaciones en sartén indicadas en este paso.';
+ if(/repos|enfria|refrigera|congela|sirve|emplata/.test(titulo))return /refrigera|congela/.test(t)?'Placa 0/10. Usa el frigorífico o congelador indicado en las acciones.':'Placa 0/10; retira el recipiente de la zona caliente.';
+ if(p.fase==='preparacion'&&!/calienta|cuece|pocha|sofrie|rehoga/.test(t))return horno?'Placa 0/10. El horno se está precalentando a '+horno+' °C.':'Placa 0/10: preparación en la tabla o el cuenco.';
+ if(/aparta.*fuego|fuera del fuego/.test(t)&&!/devuelve|calienta|hornea|cuece|pocha|rehoga|sofrie|saltea/.test(t))return 'Placa 0/10 y recipiente apartado para esta mezcla.';
+ if(/fuego medio[- ]bajo/.test(t))return 'Placa 4/10. Remueve y baja a 3 si empieza a tostarse antes de ablandar.';
+ if(/fuego (?:muy )?(?:suave|bajo)|hervor (?:muy )?suave|al minimo/.test(t))return /lleva a ebullicion|hasta.*herv/.test(t)?'Placa 8/10 hasta que empiece a hervir; después 2–3/10, con burbujas pequeñas y espaciadas.':'Placa 2–3/10: burbujas pequeñas y espaciadas, sin hervor violento.';
+ if(/fuego medio[- ]alto|fuego fuerte|fuego alto|hervor vivo/.test(t))return 'Placa 7/10; ajusta un punto si hace falta. No dejes que el fondo se queme.';
+ if(/fuego medio/.test(t))return 'Placa 5/10; baja a 4 si el fondo se oscurece antes de acabar el tiempo.';
+ if(/sofrie|pocha|rehoga/.test(t))return 'Placa 4/10 para ablandar. Remueve cada minuto; sube a 5 si apenas cocina.';
+ if(/dora|saltea|sella/.test(t))return 'Placa 7/10 para dorar. Si humea el aceite, baja a 6; cocina por tandas si se amontona.';
+ if(/caramelo/.test(titulo))return 'Placa 5/10; vigila sin apartarte y retira cuando tenga color ámbar.';
+ if(/cuece|cocina|hierve|calienta|ebullicion|hervir|reduce/.test(t)&&!/mechero/.test(t))return 'Placa 5/10 para calentar; cuando burbujee, baja a 3–4/10 para mantener la cocción sin que se pegue.';
+ return 'Placa 0/10 para '+p.titulo.toLocaleLowerCase('es')+'. Si trabajas con una preparación ya caliente, aparta el recipiente.';
+}
+function punto(r,p,indice){
+ if(p.id==='comprobar'){
+  // Recupera la comprobación culinaria, no un paso intermedio de servir.
+  for(let k=indice-1;k>=0;k--)if(/hasta|comprueba|debe|tiern|cuajad|lascas/.test(normal(r.pasos[k].texto)))return punto(r,r.pasos[k],k);
+ }
+ const frases=p.texto.split(/(?<=[.!?])\s+/);
+ const concreta=frases.filter(f=>/hasta|comprueba|debe|tiern|cuajad|lascas|sin grumos|cremos|dorado|blando/.test(normal(f))&&!/pulsa|si falta/.test(normal(f))).join(' ');
+ if(concreta)return concreta;
+ const t=normal(p.titulo+' '+p.texto);
+ if(/pica|pela|corta|trocea|lava/.test(t)&&p.fase==='preparacion')return 'Los ingredientes de '+r.nombre+' están lavados y cortados con la forma indicada arriba, separados para incorporarlos en el orden de la receta.';
+ if(/sofrie|pocha|rehoga/.test(t))return 'La verdura de '+r.nombre+' que acabas de incorporar está blanda al presionarla con la cuchara y no tiene bordes negros.';
+ if(/dora|sella/.test(t))return 'La superficie tiene un color tostado uniforme. Es un dorado previo: el interior terminará de cocinarse en los pasos siguientes.';
+ if(/tritura/.test(t))return 'Al pasar la cuchara por '+r.nombre+' no encuentras trozos duros ni grumos; la textura es uniforme.';
+ if(/bate|mezcla|alina|incorpora/.test(t))return 'Los ingredientes indicados están repartidos de forma uniforme, sin bolsas de harina, especias o líquido sin mezclar.';
+ if(/refrigera|enfria/.test(t))return r.nombre+' está frío también en el centro después del tiempo de nevera indicado; no basta con que el recipiente esté frío por fuera.';
+ if(/repos/.test(t))return 'Ha transcurrido el reposo indicado fuera de la zona caliente. Continúa con '+(r.pasos[indice+1]?.titulo.toLocaleLowerCase('es')||'el servicio')+'.';
+ if(/sirve|emplata/.test(t))return 'Has repartido '+r.nombre+' entre los comensales con los acompañamientos indicados en este paso.';
+ if(/precalienta|enciende el horno|calienta el horno/.test(t))return 'El indicador del horno confirma que ha alcanzado '+hornoPrevio(r,indice)+' °C.';
+ return 'Completa estas acciones concretas antes de avanzar: '+p.texto.replace(/Pulsa «Hecho»[^.]*\.?/g,'');
+}
+function detalle(r,p,n){
+ const indice=r.pasos.indexOf(p);if(indice<0)throw new Error('Paso ajeno a la receta');
+ const manual=guias[r.id]?.[indice];
+ if(manual)return {acciones:resolver(r,manual[0],n),fuego:manual[1],listo:manual[2],cantidades:[],tiempo:N.formatoDuracion(N.duracionPaso(p))};
+ const ingredientes=relacionados(r,p);
+ let acciones=p.texto.replace('cuatro flaneras',num(n)+' flaneras').replace('cuatro filetes',num(n)+' filetes').replace('doce bolas',num(n*3)+' bolas');
+ if(r.id==='natillas-de-vainilla')acciones=acciones.replace('cien mililitros',num(N.escalarValor(r.ingredientes.find(i=>nombreClave(i)==='leche'),n,r.racionesBase)/6)+' ml');
+ if(r.id==='flan-de-huevo')acciones=acciones.replace('cuarenta gramos',num(N.escalarValor(r.ingredientes.find(i=>nombreClave(i)==='azucar'),n,r.racionesBase)/3)+' g');
+ return {acciones,fuego:calor(r,p,indice),listo:punto(r,p,indice),tiempo:N.formatoDuracion(N.duracionPaso(p)),cantidades:ingredientes.map(i=>{
+  const f=parte(r,p,i,indice);
+  return cantidad(r,i,n,f)+(f!==1?' (la parte de este paso)':'');
+ })};
+}
+function narracion(r,p,n){const d=detalle(r,p,n);return (p.id==='flambear'?'Cocina el brandy sin flambear':p.titulo)+'. '+(d.cantidades.length?'Para este paso: '+d.cantidades.join(', ')+'. ':'')+d.acciones+' '+d.fuego+' Está listo cuando: '+d.listo;}
+const api={medida,ayudas,volumen,detalle,narracion};root.Principiante=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

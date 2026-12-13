@@ -40,3 +40,24 @@ test('cada paso tiene ayuda sin modificar recetas ni tiempos',()=>{
   assert.equal(JSON.stringify(r),antes);assert.equal(N.duracionTotal(r),duracion);
  }
 });
+
+test('cada receta produce instrucciones concretas para cada paso y comensales',()=>{
+ for(const r of R)for(const n of [1,4,12])for(const p of r.pasos){
+  const d=P.detalle(r,p,n);
+  for(const k of ['acciones','fuego','listo','tiempo']){assert.ok(d[k].length,r.id+'/'+p.id+'/'+k);assert.doesNotMatch(d[k],/undefined|NaN|Infinity|\{[\w-]+\}/,r.id+'/'+p.id);}
+  assert.ok(P.narracion(r,p,n).includes(d.acciones));
+ }
+});
+test('bogavante reparte el caldo y reutiliza aceite, con narración sin flambear',()=>{
+ const r=R.find(r=>r.id==='arroz-con-bogavante');
+ const d=P.detalle(r,r.pasos[12],4);assert.match(d.acciones,/1750 ml/);assert.match(d.acciones,/250 ml/);
+ const mitad=P.detalle(r,r.pasos[12],2);assert.match(mitad.acciones,/875 ml/);assert.match(mitad.acciones,/125 ml/);
+ assert.match(P.detalle(r,r.pasos[6],4).acciones,/no añadas otros/);
+ assert.match(P.narracion(r,r.pasos[10],4),/no se prende fuego/);
+});
+test('carrilleras, lubina y natillas tienen dosis y comprobación propias',()=>{
+ const r=R.find(r=>r.id==='carrilleras-de-cerdo-guisadas');
+ assert.match(P.detalle(r,r.pasos[3],2).acciones,/350 ml/);assert.match(P.detalle(r,r.pasos[3],2).listo,/tenedor/);
+ const l=R.find(r=>r.id==='lubina-al-horno');assert.match(P.detalle(l,l.pasos[1],4).acciones,/15 ml de aceite/);assert.match(P.detalle(l,l.pasos[2],4).acciones,/15 ml de aceite/);assert.match(P.detalle(l,l.pasos[2],4).listo,/63 °C/);
+ const n=R.find(r=>r.id==='natillas-de-vainilla');assert.match(P.detalle(n,n.pasos[0],4).acciones,/100 ml/);assert.match(P.detalle(n,n.pasos[1],4).acciones,/500 ml/);assert.match(P.detalle(n,n.pasos[2],4).listo,/cuchara/);
+});

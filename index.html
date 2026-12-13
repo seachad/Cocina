@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="es">
 <title>Recetario Socarrat</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -326,6 +328,14 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 .ayuda-paso ul { padding-left:20px; }
 .ayuda-paso li { margin:12px 0; line-height:1.55; }
 .medida-casera { margin-top:8px; color:var(--azafran-claro); font-size:15px; line-height:1.5; }
+.modo-principiante .paso-original { display:none; }
+.ayuda-paso h6 { font:700 17px var(--fuente-texto); color:var(--azafran-claro); margin:18px 0 6px; }
+.ayuda-paso p { font-size:18px; line-height:1.55; }
+.ayuda-paso .nota { font-size:14px; color:var(--niebla); }
+.ajustes-voz { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:20px; }
+.ajustes-voz select { max-width:100%; min-height:44px; padding:8px; background:var(--mar-800); color:var(--blanco); border:1px solid var(--mar-500); border-radius:8px; }
+.ajustes-voz p { width:100%; }
+.estado-voz { font-size:14px; color:var(--niebla); }
 </style>
 
 <div class="fondo" aria-hidden="true"><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span></div>
@@ -346,7 +356,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
       <div class="anillo-centro"><div id="ck-reloj" class="reloj">00:00</div><div id="ck-reloj-sub" class="reloj-sub">de 8:00</div></div>
     </div>
     <h2 id="ck-titulo" aria-live="polite"></h2>
-    <p id="ck-texto"></p><div id="ck-ayuda-principiante"></div>
+    <p id="ck-texto"></p><p id="ck-estado-voz" role="status" class="estado-voz"></p><div id="ck-ayuda-principiante"></div>
     <aside id="ck-consejo" class="consejo" hidden></aside>
     <p id="ck-siguiente" class="cocina-siguiente"></p>
   </div>
@@ -380,5 +390,9 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 <script defer src="nucleo.js"></script>
 <script defer src="catalogo.js"></script>
 <script defer src="especias.js"></script>
+<script defer src="pasos-guiados.js"></script>
 <script defer src="principiante.js"></script>
+<script defer src="voz.js"></script>
 <script defer src="app.js"></script>
+
+</html>
