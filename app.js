@@ -242,7 +242,7 @@
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip" data-total-receta>' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
-        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Pa tontos»</label><p>Al grano por defecto. Abre «Pa tontos» o «Expláyate» si quieres más.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p></div></section>' +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Pa tontos»</label><p>Al grano por defecto. Abre «Pa tontos» o «Expláyate» si quieres más.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p><a class="btn btn-sec" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a></div></section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -305,7 +305,8 @@
     actualizarIngredientes(false,0);actualizarHorario();
   });
   document.addEventListener('click',ev=>{
-    const b=ev.target.closest('[data-cuenta-receta],[data-cuenta-paso],[data-cuenta-detalle],[data-desde-paso],[data-parar-voz],[data-cuenta-especia]');if(!b)return;
+    const b=ev.target.closest('[data-cuenta-receta],[data-cuenta-paso],[data-cuenta-detalle],[data-desde-paso],[data-parar-voz],[data-cuenta-especia],[data-reintentar-voz]');if(!b)return;
+    if(b.hasAttribute('data-reintentar-voz')){lector.reintentar();return;}
     if(b.hasAttribute('data-parar-voz')){lector.callar();$('lectura-estado').textContent='';for(const id of ['estado-voz','ck-estado-voz'])if($(id))$(id).textContent='Lectura parada.';return;}
     if(b.hasAttribute('data-desde-paso')){comenzar(Number(b.dataset.desdePaso));return;}
     let texto='';
@@ -604,7 +605,8 @@
 
   // ---------- 7.7 Voz ----------
   let estadoVoz='';
-  const lector=window.VozEspanola.crear(window.speechSynthesis,window.SpeechSynthesisUtterance,(texto)=>{
+  const lector=window.VozEspanola.crear(window.speechSynthesis,window.SpeechSynthesisUtterance,(texto,tipo)=>{
+    document.documentElement.dataset.vozEstado=tipo||'aviso';
     estadoVoz=texto;
     for(const id of ['estado-voz','ck-estado-voz','lectura-estado'])if($(id))$(id).textContent=texto;
   });

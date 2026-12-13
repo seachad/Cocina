@@ -31,3 +31,9 @@ test('reanuda la síntesis pausada y muestra errores sin mezclar lecturas cancel
  assert.equal(mensajes.at(-1),'Preparando la lectura en español…');
  e.emitidas[1].onerror({error:'not-allowed'});assert.match(mensajes.at(-1),/Toca «Cuéntamelo»/);v.callar();
 });
+test('la recuperación reintenta el último texto y comunica estados de voz',()=>{
+ const e=entorno([en]),estados=[],v=V.crear(e.s,Frase,(t,tipo)=>estados.push(tipo));
+ v.decir('Mi receta');assert.equal(estados.at(-1),'sin-voz');v.callar();
+ e.cambiar([es]);v.reintentar();assert.equal(e.emitidas.at(-1).text,'Mi receta');assert.equal(e.emitidas.at(-1).volume,1);
+ e.emitidas.at(-1).onstart();assert.equal(estados.at(-1),'leyendo');v.callar();
+});

@@ -335,6 +335,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 .ajustes-voz { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:20px; }
 .ajustes-voz select { max-width:100%; min-height:44px; padding:8px; background:var(--mar-800); color:var(--blanco); border:1px solid var(--mar-500); border-radius:8px; }
 .ajustes-voz p { width:100%; }
+html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-parar-voz]{display:none}.ayuda-voz-enlace{color:#ffd27a;display:inline-block;padding:8px}.lectura-global #lectura-estado{display:block;white-space:normal;color:#edf4ef;font-size:15px}
 .estado-voz { font-size:14px; color:var(--niebla); }
 .ayuda-paso { padding:0; border:1px solid var(--mar-500); border-radius:14px; }
 .ayuda-paso > summary { padding:12px 16px; color:var(--azafran-claro); font-weight:700; min-height:48px; }
@@ -375,7 +376,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
       <div class="anillo-centro"><div id="ck-reloj" class="reloj">00:00</div><div id="ck-reloj-sub" class="reloj-sub">de 8:00</div></div>
     </div>
     <h2 id="ck-titulo" aria-live="polite"></h2>
-    <p id="ck-texto"></p><p id="ck-estado-voz" role="status" class="estado-voz"></p><div id="ck-ayuda-principiante"></div>
+    <p id="ck-texto"></p><p id="ck-estado-voz" role="status" class="estado-voz"></p><a class="ayuda-voz-enlace" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a><div id="ck-ayuda-principiante"></div>
     <aside id="ck-consejo" class="consejo" hidden></aside>
     <p id="ck-siguiente" class="cocina-siguiente"></p>
   </div>
@@ -403,7 +404,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
     <button id="ck-volver" class="btn">Volver a la receta</button>
   </div>
 </section>
-<div class="lectura-global"><span id="lectura-estado" role="status" aria-live="polite"></span><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button></div>
+<div class="lectura-global"><span id="lectura-estado" role="status" aria-live="polite"></span><div><a class="btn btn-sec" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a><button type="button" class="btn btn-sec" data-reintentar-voz>Volver a probar</button></div><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button></div>
 <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

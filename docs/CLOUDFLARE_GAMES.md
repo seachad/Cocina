@@ -179,3 +179,12 @@ Ante una regresión, identificar la última versión comprobada en Cloudflare y 
 - [Dominios personalizados](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 - [Rollback y limitaciones](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 - [Configuración de Wrangler](https://developers.cloudflare.com/workers/wrangler/configuration/)
+
+
+## Lectura en voz alta: requisito común (13/12/2026)
+
+Toda web actual o nueva que incorpore lectura debe mostrar, junto al control de voz y a sus errores, «¿No se oye? · iPhone y Windows», enlazando una copia local de `ayuda-voz.html` o la ayuda común en https://seachad.github.io/games/ayuda-voz.html. La fuente de esa ayuda está en el repositorio Games; Socarrat mantiene una copia para no depender de otro dominio. Sincronizar ambas copias al cambiar instrucciones.
+
+La ayuda explica cómo descargar voces españolas en iPhone y Windows, volver a abrir el navegador y comprobar volumen y salida de audio. No requiere activar VoiceOver ni el Narrador. Distinguir «preparando», «leyendo» y «sin voz/error»: mostrar «Parar voz» solo mientras se prepara o reproduce, y ofrecer «Volver a probar» y la ayuda cuando falle. No presentar una lectura fallida como si estuviese sonando. Comprobar el caso de dispositivo con voces solo inglesas, recuperación después de instalar una española y enlaces de ayuda en móvil y escritorio.
+
+Inventario de código revisado en esta fecha: Socarrat usa síntesis de voz. Games, Tres palabras, Amigo invisible y Celebrate no incorporan síntesis de voz; la portada Games enlaza la ayuda común para las aplicaciones que la necesiten.
