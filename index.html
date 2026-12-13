@@ -349,6 +349,11 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 .ayuda-ingrediente summary { font-size:14px; color:var(--azafran-claro); min-height:44px; }
 .medida-casera { display:block; }
 .guia-principiante { margin-top:16px; }
+.falta-ingrediente { margin:6px 0; border-top:1px solid var(--mar-500); }
+.falta-ingrediente summary { color:var(--azafran-claro); font-size:15px; min-height:44px; }
+.falta-ingrediente [data-alternativa] { padding:12px; background:var(--mar-800); border-radius:10px; font-size:16px; }
+.falta-ingrediente p { margin:10px 0; line-height:1.55; }
+.nota-alternativas { color:var(--niebla); font-size:15px; margin:12px 0 20px; }
 </style>
 
 <div class="fondo" aria-hidden="true"><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span></div>
@@ -406,6 +411,7 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 <script defer src="pasos-guiados.js"></script>
 <script defer src="principiante.js"></script>
 <script defer src="voz.js"></script>
+<script defer src="sustituciones.js"></script>
 <script defer src="app.js"></script>
 
 </html>

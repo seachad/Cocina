@@ -251,7 +251,7 @@
             '<div id="aviso-muchos" class="aviso-muchos" hidden></div>' +
           '</section>' +
           '<section class="panel p-ing" aria-labelledby="h-ing">' +
-            '<h2 id="h-ing">Ingredientes</h2><div id="ing-lista"></div>' +
+            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">¿Te falta algo? Abre la ayuda junto al ingrediente: muchas veces puedes omitirlo o aprovechar lo que tengas. Las cantidades y calorías de la ficha corresponden a la receta original.</p><div id="ing-lista"></div>' +
             '<div class="acciones"><button id="btn-pdf" class="btn btn-sec btn-ancho">' + ICONO_DOC + '<span id="btn-pdf-txt">Descargar lista de la compra (PDF)</span></button></div>' +
             '<div class="antes"><h3>Antes de empezar</h3><ul>' + r.antesDeEmpezar.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' +
           '</section>' +
@@ -332,7 +332,7 @@
         '<div class="ing-fila"><span class="cant"><span class="cant-in" data-cant="' + esc(l.id) + '"></span></span>' +
         '<div class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
         (l.nota ? ' <span class="nota">' + esc(l.nota) + '</span>' : '') +
-        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Pa tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details></div></div>'
+        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Pa tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details><details class="falta-ingrediente"><summary>¿Te falta '+esc(l.nombre.toLocaleLowerCase('es'))+'?</summary><div data-alternativa="'+esc(l.id)+'"></div></details></div></div>'
       ).join('') + '</div>'
     ).join('');
   }
@@ -345,6 +345,8 @@
       if (n) n.textContent = l.nombre;
       const medida=document.querySelector('[data-medida="'+l.id+'"]');
       if(medida)medida.textContent=window.Principiante.medida(E.receta.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase);
+      const alternativa=document.querySelector('[data-alternativa="'+l.id+'"]');
+      if(alternativa){const a=window.Sustituciones.alternativa(E.receta,E.receta.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><p>'+esc(a.haz)+'</p><p><b>Qué cambia:</b> '+esc(a.cambia)+'</p><p><b>En los pasos:</b> '+esc(a.pasos)+'</p>';}
       if (!c) return;
       if (c.textContent === l.cantidadTexto) return;
       c.textContent = l.cantidadTexto;
