@@ -61,3 +61,18 @@ test('carrilleras, lubina y natillas tienen dosis y comprobación propias',()=>{
  const l=R.find(r=>r.id==='lubina-al-horno');assert.match(P.detalle(l,l.pasos[1],4).acciones,/15 ml de aceite/);assert.match(P.detalle(l,l.pasos[2],4).acciones,/15 ml de aceite/);assert.match(P.detalle(l,l.pasos[2],4).listo,/63 °C/);
  const n=R.find(r=>r.id==='natillas-de-vainilla');assert.match(P.detalle(n,n.pasos[0],4).acciones,/100 ml/);assert.match(P.detalle(n,n.pasos[1],4).acciones,/500 ml/);assert.match(P.detalle(n,n.pasos[2],4).listo,/cuchara/);
 });
+
+
+test('la ayuda explica los términos del paso concreto con palabras llanas',()=>{
+ const r=R.find(r=>r.id==='carrilleras-de-cerdo-guisadas');
+ const preparacion=P.detalle(r,r.pasos[0],4),dorado=P.detalle(r,r.pasos[1],4);
+ assert.match(preparacion.acciones,/Sazonar significa echar sal/);
+ assert.match(preparacion.acciones,/pulgar e índice/);
+ assert.match(dorado.acciones,/6\/10/);
+ assert.match(dorado.acciones,/borde de una carrillera/);
+ assert.match(dorado.acciones,/chisporrotea suavemente/);
+ const terminos=P.terminosPaso(r.pasos[0],preparacion.acciones);
+ assert.ok(terminos.some(t=>t.id==='sazonar'&&t.truco));
+ assert.ok(P.terminosPaso(r.pasos[1],dorado.acciones).some(t=>t.id==='dorar'));
+ assert.equal(P.terminosPaso({titulo:'Sirve',texto:'Reparte en platos.'}).some(t=>t.id==='sazonar'),false);
+});

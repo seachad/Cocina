@@ -238,7 +238,7 @@
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip">' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
-        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Pa tontos</strong> · Quiero que me lo expliques todo</label><p>Actívalo para ver medidas caseras, potencias del fuego y explicaciones junto a cada paso.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Probar voz</button><p id="estado-voz" role="status"></p></div></section>' +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Pa tontos»</label><p>Cada paso tiene su propio botón «Pa tontos». Ábrelo solo cuando necesites ayuda. Este selector cambia únicamente lo que se lee en voz alta.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Probar voz</button><p id="estado-voz" role="status"></p></div></section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -287,16 +287,25 @@
   }
 
   function guiaPrincipiante() {
-    return '<details class="ayuda-principiante guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
+    return '<details class="guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida, sin báscula</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. No todos los vasos tienen esa capacidad: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Las equivalencias son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
   }
   function ayudaPasoHTML(p) {
     const d=window.Principiante.detalle(E.receta,p,E.comensales);
-    return '<aside class="ayuda-principiante ayuda-paso"><h5>Pa tontos · '+esc(E.comensales)+' comensales</h5>'+
-      (d.cantidades.length?'<h6>Ingredientes de este paso</h6><ul>'+d.cantidades.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="nota">Si ya están en la olla, se reutilizan: no los añadas otra vez.</p>':'')+
-      '<h6>Haz esto</h6><p>'+esc(d.acciones)+'</p><h6>Fuego o temperatura</h6><p>'+esc(d.fuego)+'</p><h6>Cómo saber que está listo</h6><p>'+esc(d.listo)+'</p><p class="nota">Tiempo orientativo: '+esc(d.tiempo)+'. Comprueba el punto antes de avanzar.</p></aside>';
+    const terminos=window.Principiante.terminosPaso(p,d.acciones);
+    return '<details class="ayuda-paso" data-ayuda-paso><summary><span aria-hidden="true">💡</span> Pa tontos <span class="ayuda-paso-sub">· Explícame este paso</span><span class="sr-only">: '+esc(p.titulo)+'</span></summary><div class="ayuda-paso-contenido"><p class="nota">Cantidades para '+esc(E.comensales)+' comensales.</p>'+
+      (d.cantidades.length?'<h5>Ingredientes de este paso</h5><ul>'+d.cantidades.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p class="nota">Si ya están en la olla, se reutilizan: no los añadas otra vez.</p>':'')+
+      '<h5>Haz esto</h5><p>'+esc(d.acciones)+'</p><h5>Fuego o temperatura</h5><p>'+esc(d.fuego)+'</p><h5>Cómo saber que está listo</h5><p>'+esc(d.listo)+'</p>'+
+      (terminos.length?'<div class="palabras-cocina"><h5>¿Qué significa…?</h5>'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>Pa tontos · '+esc(t.nombre)+'</summary><p>'+esc(t.texto)+'</p><p><strong>Truquito:</strong> '+esc(t.truco)+'</p></details>').join('')+'</div>':'')+
+      '<p class="nota">Tiempo orientativo: '+esc(d.tiempo)+'. Comprueba el punto antes de avanzar.</p></div></details>';
   }
   function actualizarPasosGuiados(){
-    document.querySelectorAll('[data-guia-paso]').forEach(el=>{el.innerHTML=ayudaPasoHTML(E.receta.pasos[Number(el.dataset.guiaPaso)]);});
+    document.querySelectorAll('[data-guia-paso]').forEach(el=>{
+      const abierto=el.querySelector('[data-ayuda-paso]')?.open;
+      const terminos=[...el.querySelectorAll('[data-termino][open]')].map(t=>t.dataset.termino);
+      el.innerHTML=ayudaPasoHTML(E.receta.pasos[Number(el.dataset.guiaPaso)]);
+      el.querySelector('[data-ayuda-paso]').open=!!abierto;
+      el.querySelectorAll('[data-termino]').forEach(t=>{t.open=terminos.includes(t.dataset.termino);});
+    });
   }
 
   function pasoHTML(p, i) {
@@ -321,9 +330,9 @@
       '<div class="ing-seccion"><h3>' + esc(g.seccion) + '</h3>' +
       g.lineas.map((l) =>
         '<div class="ing-fila"><span class="cant"><span class="cant-in" data-cant="' + esc(l.id) + '"></span></span>' +
-        '<span class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
+        '<div class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
         (l.nota ? ' <span class="nota">' + esc(l.nota) + '</span>' : '') +
-        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<small class="ayuda-principiante medida-casera" data-medida="'+esc(l.id)+'"></small></span></div>'
+        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Pa tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details></div></div>'
       ).join('') + '</div>'
     ).join('');
   }
@@ -639,12 +648,12 @@
     setTxt($('ck-fase'), p.fase === 'preparacion' ? 'Preparación previa' : 'Ejecución');
     if (indicePintado !== C.indice) {
       indicePintado = C.indice;
-      setTxt($('ck-titulo'), E.principiante&&p.id==='flambear'?'Cocina el brandy sin flambear':p.titulo);
-      setTxt($('ck-texto'), E.principiante?'':p.texto);
+      setTxt($('ck-titulo'), p.titulo);
+      setTxt($('ck-texto'), p.texto);
       $('ck-ayuda-principiante').innerHTML=ayudaPasoHTML(p);
       reiniciarAnimacion($('ck-titulo')); reiniciarAnimacion($('ck-texto'));
       const cons = $('ck-consejo');
-      if (p.consejo && !E.principiante) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(p.consejo); } else { cons.hidden = true; cons.textContent = ''; }
+      if (p.consejo) { cons.hidden = false; cons.innerHTML = '<b>Consejo</b>' + esc(p.consejo); } else { cons.hidden = true; cons.textContent = ''; }
       const sig = pasos[C.indice + 1];
       setTxt($('ck-siguiente'), sig ? 'Después: ' + sig.titulo + ' · ' + Nucleo.formatoDuracion(Nucleo.duracionPaso(sig)) : 'Último paso');
       const manual = p.duracionSeg == null;
