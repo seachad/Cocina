@@ -139,7 +139,7 @@
       '<button type="button" class="chip tag" data-categoria="'+esc(k)+'" data-valor="'+esc(v)+'" aria-pressed="'+Boolean(seleccion[k]?.includes(v))+'" aria-label="'+esc(Catalogo.categorias[k]+': '+v)+'">'+esc(v)+'</button>')).join('');
   }
   function tarjeta(r) {
-    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(r.subtitulo)+'</p><div class="chips">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p></article>';
+    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(r.subtitulo)+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p></article>';
   }
   function manejarEtiqueta(evento) {
     const b=evento.target.closest('button[data-categoria]');

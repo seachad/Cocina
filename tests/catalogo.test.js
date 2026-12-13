@@ -105,3 +105,16 @@ test('los sinónimos respetan filtros y no inventan equivalencias de cortes',()=
  assert.equal(C.coincide(R.find(r=>r.id==='solomillo-de-cerdo-al-horno'),{},'carrillada'),false);
  assert.equal(C.coincide(R.find(r=>r.id==='judias-verdes-con-tomate'),{},'frijoles'),false);
 });
+
+
+test('búsqueda tolera erratas y frases sin alterar ingredientes conocidos ni filtros',()=>{
+ const buscar=(q,f={})=>R.filter(r=>C.coincide(r,f,q)).map(r=>r.id);
+ for(const q of ['carrileras','carrilera','para hacer carrileras','quiero preparar carrileras de cerdo','receta de carrilleras','carrilelras']){
+  assert.deepEqual(buscar(q),['carrilleras-de-cerdo-guisadas'],q);
+ }
+ assert.deepEqual(buscar('carrileras',{dieta:['Vegano']}),[]);
+ assert.deepEqual(buscar('batatas'),buscar('boniato'));
+ assert.deepEqual(buscar('lubnia al horno'),buscar('lubina al horno'));
+ assert.deepEqual(buscar('xyzabcdef'),[]);
+ assert.deepEqual(buscar('para hacer'),buscar(''));
+});

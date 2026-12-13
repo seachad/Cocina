@@ -122,6 +122,11 @@ summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700
 #filtros-activos { margin-bottom:16px; }
 .frase-busqueda { color:var(--azafran-claro); }
 .tarjeta-enlace { text-decoration:none; display:block; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.etiquetas-receta summary { color:var(--azafran-claro); cursor:pointer; min-height:44px; align-content:center; }
+.etiquetas-cerrar, .etiquetas-receta[open] .etiquetas-abrir { display:none; }
+.etiquetas-receta[open] .etiquetas-cerrar { display:inline; }
+.rejilla { align-items:start; }
 .tarjeta .chips { margin-top:16px; }
 .tarjeta .energia, .energia { color:var(--azafran-claro); font-size:16px; margin-top:16px; }
 .tarjeta > p:not(.energia) { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }

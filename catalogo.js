@@ -28,12 +28,39 @@ function terminos(p){
  for(const f of [...resultado])if(equivalencias.has(f))resultado.add(equivalencias.get(f));
  return resultado;
 }
+// Solo toleramos un error en palabras largas: no confundimos sal con salsa o pato con pavo.
+function errorLeve(a,b){
+ if(a.length<6||b.length<6||Math.abs(a.length-b.length)>1)return false;
+ let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+ if(i===a.length&&i===b.length)return true;
+ if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+ return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+}
+function consultaPalabras(consulta){
+ const texto=normalizar(consulta).replace(/^(?:(?:quiero|quisiera|busco|buscar|recetas?|para|hacer|preparar|cocinar)(?:\s+|$))+/,'');
+ return palabras(texto).filter(p=>!['de','del','la','las','el','los','al','con','y'].includes(p));
+}
+const indices=new WeakMap();
+function indiceReceta(r){
+ if(!indices.has(r)){
+  const texto=[r.nombre,r.subtitulo,...r.ingredientes.map(i=>i.nombre),...Object.keys(categorias).flatMap(k=>valores(r,k))].join(' ');
+  indices.set(r,new Set(palabras(texto).flatMap(p=>[...terminos(p)])));
+ }
+ return indices.get(r);
+}
 function tiempo(r){const m=N.duracionTotal(r)/60;return m<=30?'Hasta 30 min':m<=60?'De 31 a 60 min':m<=120?'De 61 a 120 min':'Más de 120 min';}
 function valores(r,k){return k==='tiempo'?[tiempo(r)]:Array.isArray(r[k])?r[k]:[r[k]];}
+let vocabulario;
+function palabraConocida(p){
+ if(!vocabulario){
+  const recetas=typeof module==='object'&&module.exports?require('./recetas.js'):root.RECETAS;
+  vocabulario=new Set((recetas||[]).flatMap(r=>[...indiceReceta(r)]));
+ }
+ return [...terminos(p)].some(t=>vocabulario.has(t));
+}
 function coincide(r,filtros={},consulta=''){
- const texto=normalizar([r.nombre,r.subtitulo,...r.ingredientes.map(i=>i.nombre),...Object.keys(categorias).flatMap(k=>valores(r,k))].join(' '));
- const indice=new Set(palabras(texto).flatMap(p=>[...terminos(p)]));
- return palabras(consulta).every(p=>[...terminos(p)].some(f=>indice.has(f))) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
+ const indice=indiceReceta(r);
+ return consultaPalabras(consulta).every(p=>[...terminos(p)].some(f=>indice.has(f))||!palabraConocida(p)&&[...formas(p)].some(f=>[...indice].some(t=>!t.startsWith('sinonimo:')&&errorLeve(f,t)))) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
 }
 function frase(filtros={},consulta=''){
  const partes=[];
