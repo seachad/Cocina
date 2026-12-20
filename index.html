@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="es">
-<title>SOCARRAT · Cocina para torpes</title>
+<title>SOCARRAT · Cocina paso a paso</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Cocina fácil, te guste cocinar o no. Recetas claras, preparación por tandas, horarios flexibles y maridajes de vino por presupuesto.">
+<meta name="socarrat-version" content="1.3.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chivo+Mono:wght@400;600&family=Shrikhand&display=swap">
@@ -357,6 +359,54 @@ html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-
 .falta-ingrediente p { margin:10px 0; line-height:1.55; }
 .nota-alternativas { color:var(--niebla); font-size:15px; margin:12px 0 20px; }
 .explicacion{margin-top:12px}.explicacion summary{padding:10px 0;cursor:pointer;color:#ffd27a}.lectura-global{position:fixed;bottom:8px;left:8px;z-index:1000;max-width:min(90vw,440px);padding:8px;background:#0b2430;border-radius:12px;box-shadow:0 2px 12px #0005}body:has(#cocina:not([hidden])) .lectura-global{display:none}.lectura-global:not(:has(#lectura-estado:not(:empty))){display:none}.paso>.btn{margin:4px 8px 8px 0;font-size:.85rem}
+
+/* Plan por tandas, progreso recuperable y maridajes. */
+.panel-tandas, .plan-previo, .maridajes, .sesion-guardada { margin:24px 0; }
+.panel-tandas h2, .maridajes h2, .sesion-guardada h2 { margin-bottom:16px; }
+.panel-tandas .segmentado { max-width:540px; }
+.tandas-intro { margin:20px 0 16px; font-size:1.15rem; }
+.tandas-dos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.tandas-dos > div { padding:18px; border-left:3px solid var(--azafran); border-radius:0 12px 12px 0; background:var(--mar-800); }
+.tandas-dos h3 { margin:0 0 8px; color:var(--azafran-claro); }
+.tandas-dos p, .conservar-tanda p, .plan-previo p { font-size:1rem; line-height:1.6; }
+.vuelta-label { display:block; margin-top:20px; font-size:1rem; }
+#hora-vuelta { display:block; width:100%; max-width:360px; min-height:48px; margin:8px 0; padding:10px 12px; color:var(--espuma); background:var(--mar-800); border:1px solid var(--mar-500); border-radius:10px; font:inherit; font-size:1rem; }
+.panel .nota { font-size:.94rem; line-height:1.55; color:var(--niebla); margin:12px 0; }
+.conservar-tanda summary, .plan-previo > summary { cursor:pointer; padding:12px 0; color:var(--azafran-claro); font-size:1rem; }
+.conservar-tanda p { margin:12px 0; }
+.sesion-guardada { border-color:var(--oliva); }
+.sesion-guardada .acciones { margin-top:16px; display:flex; flex-wrap:wrap; gap:12px; }
+.vinos-rejilla { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:20px 0; }
+.vino-ficha { min-width:0; display:flex; flex-direction:column; gap:10px; padding:22px; border:1px solid var(--mar-500); border-radius:16px; background:var(--mar-800); }
+.vino-nivel { color:var(--azafran-claro); font-size:.88rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.vino-ficha h3 { font:700 1.25rem/1.3 var(--fuente-texto); }
+.vino-precio { font:600 1.05rem/1.5 var(--fuente-num); color:var(--espuma); }
+.vino-ficha p:not(.vino-precio):not(.vino-nivel) { font-size:1rem; }
+.vino-tipo { color:var(--niebla); }
+.vino-ficha a { margin-top:auto; padding-top:8px; font-size:.94rem; color:var(--azafran-claro); text-underline-offset:4px; }
+.cocina-ajuste { flex:none; margin:0; padding:10px 16px 0; text-align:center; font-size:.94rem; color:var(--azafran-claro); line-height:1.4; }
+#ck-paso-contenido { display:flex; flex-direction:column; align-items:center; gap:16px; }
+#ck-paso-contenido > :not(.anillo) { width:100%; }
+#ck-tanda { text-align:left; padding:22px; border:1px solid var(--mar-500); background:var(--mar-800); border-radius:20px; }
+#ck-tanda h2 { margin:8px 0 20px; }
+#ck-tanda p { margin:12px 0; }
+#ck-tanda .nota { font-size:.94rem; color:var(--niebla); }
+.conservado-label { display:flex; gap:12px; align-items:flex-start; margin:20px 0; line-height:1.5; font-size:1rem; }
+.conservado-label input { flex:none; width:24px; height:24px; margin-top:2px; accent-color:var(--azafran); }
+.fila-principal:has(#ck-siguiente-btn[hidden]) { grid-template-columns:1fr 2fr; }
+.salir-aviso { white-space:normal; width:min(92vw,620px); border-radius:16px; text-align:center; }
+button:disabled, input:disabled { opacity:.5; cursor:default; }
+@media (max-width:580px) {
+  .tandas-dos, .vinos-rejilla { grid-template-columns:1fr; }
+  .vino-ficha { padding:18px; }
+  .cocina-cuenta { max-width:30%; font-size:.94rem; }
+  .cocina-eta { max-width:32%; }
+  .fila-principal { gap:6px; }
+  .fila-principal .btn-ctrl { padding:10px 8px; font-size:.94rem; }
+  .reloj-sub { max-width:90%; margin-left:auto; margin-right:auto; font-size:.88rem; }
+  .cocina-controles { padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+}
+
 </style>
 
 <div class="fondo" aria-hidden="true"><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span><span class="burbuja"></span></div>
@@ -367,11 +417,21 @@ html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-
   <header class="cocina-barra">
     <button id="ck-salir" class="btn-icono" aria-label="Salir del modo cocina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <div class="cocina-cuenta"><span id="ck-num">Paso 1 de 18</span><span id="ck-fase">Preparación previa</span></div>
-    <div class="cocina-eta">Terminas <b id="ck-eta">--:--</b></div>
+    <div class="cocina-eta"><span id="ck-eta-label">Terminas</span> <b id="ck-eta">--:--</b></div>
     <button id="ck-silencio" class="btn-icono" aria-pressed="false" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="ck-onda" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
   </header>
   <div class="cocina-progreso"><div id="ck-progreso"></div></div>
+  <p id="ck-ajuste" class="cocina-ajuste"></p>
   <div class="cocina-cuerpo">
+    <section id="ck-tanda" class="tanda-pausa" hidden aria-labelledby="ck-tanda-titulo">
+      <p class="etiqueta">Entre tandas</p>
+      <h2 id="ck-tanda-titulo">Primera tanda terminada</h2>
+      <p id="ck-tanda-texto"></p>
+      <p id="ck-tanda-tiempo" class="nota"></p>
+      <label class="conservado-label"><input id="ck-conservado" type="checkbox"> La preparación se enfrió rápidamente y ha permanecido refrigerada a 4 °C o menos.</label>
+      <button id="ck-guardar-cerrar" type="button" class="btn btn-sec">Guardar y cerrar</button>
+    </section>
+    <div id="ck-paso-contenido">
     <div class="anillo" id="ck-anillo">
       <svg viewBox="0 0 200 200"><circle class="anillo-fondo" cx="100" cy="100" r="90"/><circle id="ck-arco" class="anillo-arco" cx="100" cy="100" r="90"/></svg>
       <div class="anillo-centro"><div id="ck-reloj" class="reloj">00:00</div><div id="ck-reloj-sub" class="reloj-sub">de 8:00</div></div>
@@ -380,14 +440,16 @@ html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-
     <p id="ck-texto"></p><p id="ck-estado-voz" role="status" class="estado-voz"></p><a class="ayuda-voz-enlace" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a><div id="ck-ayuda-principiante"></div>
     <aside id="ck-consejo" class="consejo" hidden></aside>
     <p id="ck-siguiente" class="cocina-siguiente"></p>
+    </div>
+    <p id="ck-guardado" class="nota" role="status">El progreso se guarda en este navegador.</p>
   </div>
   <footer class="cocina-controles">
     <div class="fila-principal">
       <button id="ck-anterior" class="btn-ctrl">Anterior</button>
       <button id="ck-principal" class="btn-ctrl btn-grande">Pausa</button>
-      <button id="ck-siguiente-btn" class="btn-ctrl">Siguiente</button>
+      <button id="ck-siguiente-btn" class="btn-ctrl">Hecho · siguiente</button>
     </div>
-    <div class="fila-secundaria">
+    <div id="ck-secundarios" class="fila-secundaria">
       <button id="ck-voz" class="btn-ctrl">🔊 Cuéntamelo otra vez</button><button type="button" class="btn-ctrl" data-parar-voz>Parar voz</button>
       <button id="ck-reset" class="btn-ctrl">Reiniciar este paso desde ahora</button>
       <button id="ck-mas" class="btn-ctrl">+1 min</button>
@@ -419,6 +481,11 @@ html:not([data-voz-estado="leyendo"]):not([data-voz-estado="preparando"]) [data-
 <script defer src="voz.js"></script>
 <script defer src="sustituciones.js"></script>
 <script defer src="tono.js"></script>
+<script defer src="tandas.js"></script>
+<script defer src="sesion.js"></script>
+<script defer src="planificacion.js"></script>
+<script defer src="maridajes.js"></script>
 <script defer src="app.js"></script>
 
 </html>
+

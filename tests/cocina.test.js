@@ -148,3 +148,161 @@ test('cocinaProgreso crece de 0 a 1 y cocinaEta en el inicio = ahora + 4470 s', 
   assert.ok(Math.abs(N.cocinaProgreso(e0, T0 + 60000) - 60 / 4470) < 1e-9);
   assert.equal(N.cocinaEta(e0, T0 + 60000).getTime(), T0 + 60000 + 4410000);
 });
+
+
+const recetaTandas = {
+  pasos: [
+    { id: 'preparar', titulo: 'Prepara las verduras', voz: 'Corta las verduras.', duracionSeg: null, duracionEstimadaSeg: 60 },
+    { id: 'sofrito', titulo: 'Termina el sofrito', voz: 'Cocina hasta que esté listo.', duracionSeg: 120 },
+    { id: 'arroz', titulo: 'Cuece el arroz', voz: 'Añade el arroz y cuece.', duracionSeg: 300 },
+    { id: 'reposo', titulo: 'Deja reposar', voz: 'Espera un minuto.', duracionSeg: 60 }
+  ]
+};
+
+test('avance confirmado: un aviso al vencer, sin saltar pasos aunque la pestaña vuelva tarde', () => {
+  const inicial = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true, desdeIndice: 1 }).estado;
+  const vencido = R(inicial, 'TICK', T0 + 600000);
+  assert.equal(vencido.estado.estado, 'esperandoConfirmacion');
+  assert.equal(vencido.estado.indice, 1);
+  assert.equal(vencido.estado.finMs, T0 + 120000);
+  assert.deepEqual(tipos(vencido.efectos), ['fin', 'voz']);
+  assert.equal(vencido.efectos[1].aviso, true);
+  const repetido = R(vencido.estado, 'TICK', T0 + 660000);
+  assert.equal(repetido.estado, vencido.estado);
+  assert.deepEqual(repetido.efectos, []);
+  const horario = N.cocinaHorario(repetido.estado, T0 + 660000);
+  assert.equal(horario.pasos[2].inicio.getTime(), T0 + 660000);
+  assert.equal(horario.pasos[2].fin.getTime() - horario.pasos[2].inicio.getTime(), 300000);
+  assert.equal(horario.fin.getTime(), T0 + 1020000);
+  const siguiente = R(repetido.estado, 'HECHO', T0 + 660000).estado;
+  assert.equal(siguiente.indice, 2);
+  assert.equal(siguiente.finMs, T0 + 960000);
+  assert.equal(inicial.estado, 'corriendo', 'el estado de entrada no se modifica');
+});
+
+test('paso manual largo: desplaza el horario completo sin descontar tiempo del sofrito ni del arroz', () => {
+  const inicial = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true }).estado;
+  assert.equal(inicial.finPrevistoInicialMs, T0 + 540000);
+  const tarde = T0 + 150000;
+  const horario = N.cocinaHorario(inicial, tarde);
+  assert.equal(horario.fin.getTime(), T0 + 630000);
+  assert.equal(horario.desfaseMs, 90000);
+  assert.equal(horario.pasos[1].inicio.getTime(), tarde);
+  assert.equal(horario.pasos[1].fin.getTime(), tarde + 120000);
+  assert.equal(horario.pasos[2].fin.getTime() - horario.pasos[2].inicio.getTime(), 300000);
+  const siguiente = R(inicial, 'HECHO', tarde).estado;
+  assert.equal(N.cocinaEta(siguiente, tarde).getTime(), horario.fin.getTime());
+  assert.deepEqual(siguiente.historial, [{ indice: 0, id: 'preparar', inicioMs: T0, finMs: tarde }]);
+  const recalculado = N.cocinaHorario(siguiente, tarde + 60000);
+  assert.equal(recalculado.fin.getTime(), horario.fin.getTime(), 'el retraso se aplica una sola vez');
+  assert.equal(recalculado.pasos[0].real, true);
+  assert.equal(recalculado.pasos[0].fin.getTime(), tarde);
+});
+
+test('añadir un minuto después de vencer concede un minuto completo desde ahora', () => {
+  const inicial = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true, desdeIndice: 1 }).estado;
+  const tarde = T0 + 600000;
+  for (const est of [inicial, R(inicial, 'TICK', tarde).estado]) {
+    const ampliado = R(est, 'MAS_TIEMPO', tarde).estado;
+    assert.equal(ampliado.estado, 'corriendo');
+    assert.equal(ampliado.finMs, tarde + 60000);
+    assert.equal(N.cocinaRestanteMs(ampliado, tarde), 60000);
+    assert.equal(N.cocinaEta(ampliado, tarde).getTime(), tarde + 420000);
+    assert.deepEqual(R(ampliado, 'TICK', tarde + 1000).efectos, []);
+  }
+});
+
+test('una pausa larga conserva el resto del paso y desplaza todas las horas pendientes', () => {
+  const inicial = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true, desdeIndice: 1 }).estado;
+  const pausado = R(inicial, 'PAUSAR', T0 + 20000).estado;
+  const ahora = T0 + 7200000;
+  const horario = N.cocinaHorario(pausado, ahora);
+  assert.equal(horario.condicional, true);
+  assert.equal(N.cocinaRestanteMs(pausado, ahora), 100000);
+  assert.equal(horario.fin.getTime(), ahora + 460000);
+  const retomado = R(pausado, 'REANUDAR', ahora).estado;
+  assert.equal(retomado.finMs, ahora + 100000);
+  assert.equal(N.cocinaHorario(retomado, ahora).condicional, false);
+  assert.equal(N.cocinaEta(retomado, ahora + 60000).getTime(), horario.fin.getTime());
+});
+
+test('pausa entre tandas: no inicia el arroz y solo RETOMAR_TANDA continúa tras recargar', () => {
+  const inicial = N.cocinaInicial(recetaTandas, T0, 1, {
+    confirmarPasos: true, desdeIndice: 1, pausaTrasPasoId: 'sofrito'
+  }).estado;
+  const listo = R(inicial, 'TICK', T0 + 120000).estado;
+  const pausa = R(listo, 'HECHO', T0 + 130000);
+  assert.equal(pausa.estado.estado, 'entreTandas');
+  assert.equal(pausa.estado.indice, 2);
+  assert.equal(pausa.estado.inicioPasoMs, null);
+  assert.equal(pausa.estado.finMs, null);
+  assert.equal(pausa.estado.pausaTandaMs, T0 + 130000);
+  assert.ok(!tipos(pausa.efectos).includes('campana'));
+  assert.equal(pausa.efectos.find((e) => e.tipo === 'voz').aviso, true);
+  const restaurado = JSON.parse(JSON.stringify(pausa.estado));
+  const vuelta = T0 + 10800000;
+  for (const accion of ['TICK', 'HECHO', 'SIGUIENTE', 'REANUDAR', 'REINICIAR_PASO', 'ANTERIOR']) {
+    const quieto = R(restaurado, accion, vuelta);
+    assert.equal(quieto.estado, restaurado);
+    assert.deepEqual(quieto.efectos, []);
+  }
+  const horario = N.cocinaHorario(restaurado, vuelta);
+  assert.equal(horario.condicional, true);
+  assert.equal(horario.pasos[2].inicio.getTime(), vuelta);
+  assert.equal(horario.fin.getTime(), vuelta + 360000);
+  assert.equal(N.cocinaProgreso(restaurado, vuelta), 180 / 540);
+  const retomado = R(restaurado, 'RETOMAR_TANDA', vuelta).estado;
+  assert.equal(retomado.estado, 'corriendo');
+  assert.equal(retomado.inicioPasoMs, vuelta);
+  assert.equal(retomado.finMs, vuelta + 300000);
+  assert.equal(retomado.tandaRetomadaMs, vuelta);
+  assert.equal(N.cocinaEta(retomado, vuelta + 120000).getTime(), vuelta + 360000);
+});
+
+test('el historial real y la hora final permanecen estables después de terminar', () => {
+  let est = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true }).estado;
+  est = R(est, 'HECHO', T0 + 60000).estado;
+  est = R(est, 'HECHO', T0 + 180000).estado;
+  est = R(est, 'HECHO', T0 + 480000).estado;
+  est = R(est, 'HECHO', T0 + 540000).estado;
+  assert.equal(est.finalizadoMs, T0 + 540000);
+  const restaurado = JSON.parse(JSON.stringify(est));
+  const horario = N.cocinaHorario(restaurado, T0 + 3600000);
+  assert.equal(N.cocinaEta(restaurado, T0 + 3600000).getTime(), T0 + 540000);
+  assert.equal(horario.fin.getTime(), T0 + 540000);
+  assert.equal(horario.desfaseMs, 0);
+  assert.equal(horario.pasos.filter((p) => p.real).length, 4);
+  assert.equal(horario.pasos[3].fin.getTime(), T0 + 540000);
+  assert.deepEqual(R(restaurado, 'HECHO', T0 + 3600000).efectos, []);
+});
+
+test('empezar desde un paso calcula solo lo pendiente y no inventa horas de pasos saltados', () => {
+  const est = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true, desdeIndice: 2 }).estado;
+  assert.equal(est.indice, 2);
+  assert.equal(est.finPrevistoInicialMs, T0 + 360000);
+  const horario = N.cocinaHorario(est, T0);
+  assert.equal(horario.desfaseMs, 0);
+  assert.deepEqual(horario.pasos[0], { inicio: null, fin: null, real: false, actual: false, omitido: true });
+  assert.equal(horario.pasos[2].inicio.getTime(), T0);
+});
+
+test('un checkpoint inexistente o sin tanda siguiente y un índice inválido se rechazan', () => {
+  for (const pausaTrasPasoId of ['inexistente', 'reposo']) {
+    assert.throws(() => N.cocinaInicial(recetaTandas, T0, 1, { pausaTrasPasoId }), RangeError);
+  }
+  for (const desdeIndice of [-1, 4, 1.5, '2']) {
+    assert.throws(() => N.cocinaInicial(recetaTandas, T0, 1, { desdeIndice }), RangeError);
+  }
+});
+
+test('volver a un paso descarta el historial que se repite y conserva la previsión original', () => {
+  let est = N.cocinaInicial(recetaTandas, T0, 1, { confirmarPasos: true }).estado;
+  est = R(est, 'HECHO', T0 + 60000).estado;
+  est = R(est, 'HECHO', T0 + 180000).estado;
+  const atras = R(est, 'ANTERIOR', T0 + 240000).estado;
+  assert.equal(atras.indice, 1);
+  assert.equal(atras.historial.length, 1);
+  assert.equal(atras.historial[0].id, 'preparar');
+  assert.equal(atras.finPrevistoInicialMs, T0 + 540000);
+  assert.equal(N.cocinaEta(atras, T0 + 240000).getTime(), T0 + 720000);
+});

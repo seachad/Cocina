@@ -4,13 +4,15 @@
 
   const RECETAS = window.RECETAS || [];
   const Nucleo = window.Nucleo;
+  const Tandas = window.TandasCocina;
+  const Sesion = window.SesionCocina;
   const $ = (id) => document.getElementById(id);
 
   // ---------- 7.1 Estado y persistencia ----------
   const E = { receta: null, comensales: 4, modo: 'ahora', horaComer: '14:30', silencio: false, refresco: null };
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
   E.principiante = LS.get('socarrat:principiante', false) === true;
   document.documentElement.classList.toggle('modo-principiante', E.principiante);
@@ -116,7 +118,7 @@
     window.scrollTo(0, 0);
     if (token === 'especias') { renderEspecias(); document.title = 'Especias · SOCARRAT'; }
     else if (r) { renderReceta(r); document.title = r.nombre + ' · SOCARRAT'; }
-    else { renderInicio(); document.title = 'SOCARRAT · Cocina para torpes'; }
+    else { renderInicio(); document.title = 'SOCARRAT · Cocina paso a paso'; }
     try { $('app').focus({ preventScroll: true }); } catch (e) { /* ignorar */ }
   }
 
@@ -135,8 +137,8 @@
     const grupos=window.GUIA_ESPECIAS;
     $('app').innerHTML='<div class="vista contenedor guia-especias"><a class="volver" href="#inicio">‹ Recetas</a><header><p class="etiqueta">La despensa de SOCARRAT</p><h1>Especias</h1><p>Qué le va bien a cada plato, por qué combina y cómo usarlo.</p><p>Incluimos también hierbas aromáticas y mezclas, indicadas en cada ficha. Son ideas para probar, no reglas cerradas.</p></header>'+
     '<nav class="chips" aria-label="Grupos de alimentos">'+grupos.map(g=>'<a class="chip tag" href="#especias" data-grupo="'+esc(g.id)+'">'+esc(g.nombre)+'</a>').join('')+'</nav>'+
-    '<aside class="panel consejo-especias"><h2>Empieza con poco</h2><p>Las cantidades son un punto de partida para <strong>4 raciones</strong>. Elige una o dos recomendaciones por plato; no sumes todas las dosis. Prueba antes de añadir más: la frescura y la molienda cambian la intensidad.</p><p>Las especias molidas se queman con facilidad: caliéntalas brevemente a fuego suave y añade líquido. Las hierbas frescas delicadas suelen lucir más al final. Guarda los botes cerrados, lejos de luz, humedad y calor.</p></aside>'+
-    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(TonoSocarrat.llano(e[2]))+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(TonoSocarrat.llano(e[3]))+'</dd></dl><details class="explicacion"><summary>Expláyate · por qué pega</summary><p>'+esc(TonoSocarrat.explicar(e[1],'especia'))+'</p></details><button type="button" class="btn btn-sec" data-cuenta-especia>🔊 Cuéntamelo</button></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
+    '<aside class="panel consejo-especias"><h2>Empieza con poco</h2><p>Las cantidades son un punto de partida para <strong>4 raciones</strong>. Elige una o dos recomendaciones por plato; no sumes todas las dosis. Prueba antes de añadir más: la frescura y la molienda cambian la intensidad.</p><p>Las especias molidas se queman con facilidad: caliéntalas brevemente a fuego suave y añade líquido. Las hierbas frescas delicadas conservan mejor su aroma si las añades al final. Guarda los botes cerrados, lejos de luz, humedad y calor.</p></aside>'+
+    grupos.map(g=>'<section class="grupo-especias" id="especias-'+esc(g.id)+'" tabindex="-1"><h2>'+esc(g.nombre)+'</h2><p>'+esc(g.intro)+'</p><div class="rejilla">'+g.especias.map(e=>'<article class="tarjeta ficha-especia"><h3><span class="emblema-especia">'+iconoEspecia('bote')+'</span>'+esc(e[0])+'</h3><dl><dt>'+iconoEspecia('cantidad')+'Cantidad para empezar</dt><dd>'+esc(TonoSocarrat.llano(e[2]))+'</dd><dt>'+iconoEspecia('momento')+'Cuándo añadirla</dt><dd>'+esc(TonoSocarrat.llano(e[3]))+'</dd></dl><details class="explicacion"><summary>Ver detalle · por qué combina</summary><p>'+esc(TonoSocarrat.explicar(e[1],'especia'))+'</p></details><button type="button" class="btn btn-sec" data-cuenta-especia>🔊 Cuéntamelo</button></article>').join('')+'</div><a class="btn btn-sec" href="#'+esc(g.receta)+'">Pruébalo: '+esc(RECETAS.find(r=>r.id===g.receta).nombre)+'</a></section>').join('')+
     '<footer class="pie"><p>Guía culinaria de Socarrat. Combinaciones sugeridas y dosis orientativas.</p><p>Para ampliar: <a href="https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/herbs-spices-what-goes-with-what-food/" target="_blank" rel="noopener">combinaciones de hierbas y especias · Universidad de Delaware</a> · <a href="https://www.bbcgoodfood.com/howto/guide/how-use-storecupboard-spices" target="_blank" rel="noopener">cómo cocinar con especias · Good Food</a></p><a href="#inicio">Volver al recetario</a></footer></div>';
     $('app').onclick=(e)=>{const enlace=e.target.closest('[data-grupo]');if(!enlace)return;e.preventDefault();const destino=$('especias-'+enlace.dataset.grupo);destino.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'});destino.focus({preventScroll:true});};
   }
@@ -151,7 +153,7 @@
       '<button type="button" class="chip tag" data-categoria="'+esc(k)+'" data-valor="'+esc(v)+'" aria-pressed="'+Boolean(seleccion[k]?.includes(v))+'" aria-label="'+esc(Catalogo.categorias[k]+': '+v)+'">'+esc(v)+'</button>')).join('');
   }
   function tarjeta(r) {
-    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p class="guasa-receta">'+esc(TonoSocarrat.gancho(r))+'</p><p>'+esc(TonoSocarrat.llano(r.subtitulo))+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p><button class="btn btn-sec" type="button" data-cuenta-receta="'+esc(r.id)+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(r.nombre)+'</span></button></article>';
+    return '<article class="tarjeta" style="--color-receta:'+esc(r.color)+'"><a class="tarjeta-enlace" href="#'+esc(r.id)+'"><div class="tarjeta-mini">'+ilustracion(r.ilustracion)+'</div><h2>'+esc(r.nombre)+'</h2></a><p>'+esc(TonoSocarrat.llano(r.subtitulo))+'</p><details class="etiquetas-receta"><summary><span class="etiquetas-abrir">Ver etiquetas</span><span class="etiquetas-cerrar">Ocultar etiquetas</span><span class="sr-only"> de '+esc(r.nombre)+'</span></summary><div class="chips">'+etiquetas(r)+'</div></details><p class="energia">≈ '+r.kcalPorRacion+' kcal / ración · '+esc(Nucleo.formatoDuracion(Nucleo.duracionTotal(r)))+'</p><button class="btn btn-sec" type="button" data-cuenta-receta="'+esc(r.id)+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(r.nombre)+'</span></button></article>';
   }
   function manejarEtiqueta(evento) {
     const b=evento.target.closest('button[data-categoria]');
@@ -168,13 +170,13 @@
       const valores=[...new Set(RECETAS.flatMap(r=>Catalogo.valores(r,k)))].sort((a,b)=>a.localeCompare(b,'es'));
       return '<details class="faceta"><summary>'+esc(nombre)+'</summary><div class="chips">'+valores.map(v=>'<button type="button" class="chip tag" data-categoria="'+k+'" data-valor="'+esc(v)+'" aria-pressed="false">'+esc(v)+'</button>').join('')+'</div></details>';
     }).join('');
-    $('app').innerHTML='<div class="vista contenedor"><header class="heroe">'+svgHeroe()+'<h1 class="titulo-marca">SOCARRAT</h1><p class="submarca">Cocina para torpes, torpísimos e inútiles</p><p class="lema">Para quedar como Dios, aunque no tengas ni idea.</p><p class="promesa">Cuánto echar, a qué número poner el fuego y cuándo está listo. Sin dar nada por sabido: abre «Pa tontos» y vamos paso a paso.</p></header>'+
+    $('app').innerHTML='<div class="vista contenedor"><header class="heroe">'+svgHeroe()+'<h1 class="titulo-marca">SOCARRAT</h1><p class="submarca">Cocina fácil, te guste cocinar o no</p><p class="lema">Prepara la comida a tu ritmo.</p><p class="promesa">Para quien empieza, quien ya cocina y quien prefiere dedicarle el tiempo justo. Recetas claras, preparación por tandas y horarios que se adaptan a ti.</p></header>'+
       '<aside class="acceso-especias"><div><h2>Especias</h2><p>Para carnes, pescados, sopas y mucho más: qué usar y por qué.</p></div><a class="btn btn-sec" href="#especias">Explorar especias</a></aside>'+
       '<section class="buscador" aria-label="Buscar recetas"><label for="buscar-receta">¿Qué te apetece cocinar?</label><input id="buscar-receta" type="search" placeholder="Receta, ingrediente, país, ocasión…" autocomplete="off" aria-controls="lista-recetas" value="'+esc(consulta)+'"></section>'+
       '<details class="filtros" aria-label="Filtrar por etiquetas"><summary>Encuentra tu receta</summary><p>Activa o desactiva etiquetas. En cada grupo se combinan con «o»; entre grupos, con «y».</p><div class="facetas">'+facetas+'</div><div id="filtros-activos" class="chips"></div><button id="limpiar-filtros" class="btn btn-sec" type="button">Limpiar búsqueda</button><p id="frase-busqueda" class="frase-busqueda" role="status" aria-live="polite"></p></details>'+
       '<details class="menu-panel"><summary>Construye tu menú</summary><p>Entrante + plato principal + postre para una persona. Usa los filtros de país, región, ocasión, dificultad, tiempo y salud. El texto, ingrediente y tipo de plato solo filtran el catálogo.</p><p>Vegano excluye productos animales; vegetariano admite también recetas veganas; pescetariano admite ambas. Carnívoro elige un principal con carne y permite entrantes y postres sin carne. El tiempo seleccionado se aplica a cada plato.</p><button id="generar-menu" class="btn" type="button">Generar menú</button><div id="menu-resultado" aria-live="polite"></div></details>'+
       '<details class="nota-nutricion"><summary>Cómo leer salud y calorías</summary><p>Calorías aproximadas por ración de la receta base, incluidos aceite y acompañamientos indicados. Las recetas añadidas suman cantidades comestibles con valores energéticos genéricos y redondean a 10 kcal; las 8 originales conservan una estimación editorial. Pueden variar según marca, parte comestible y preparación. Cambiar comensales mantiene aproximadamente las kcal por persona.</p><p>Clasificación editorial, no una puntuación clínica: equilibrado prioriza vegetales, legumbres, fruta o pescado y poco azúcar añadido; moderado recoge platos más densos o con mayor proporción de harinas refinadas o grasas; ocasional identifica dulces ricos en azúcar o platos con carnes procesadas o grasas abundantes. No se deduce la salud solo de las calorías.</p><p>Criterios inspirados en las <a href="https://www.aesan.gob.es/es/nutricion/recomendaciones-dieteticas" target="_blank" rel="noopener">recomendaciones generales de AESAN</a>; AESAN no ha evaluado estas recetas. Carnívoro significa «contiene carne», no dieta exclusivamente animal. País y región indican tradición o inspiración; las ocasiones son sugerencias.</p></details>'+
-      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">SOCARRAT · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.2.0<br>Última actualización: <time datetime="2026-12-14">14/12/2026</time></footer></div>';
+      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">SOCARRAT · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.3.0<br>Última actualización: <time datetime="2026-12-20">20/12/2026</time></footer></div>';
     $('app').onclick=manejarEtiqueta;
     $('buscar-receta').addEventListener('input',()=>{consulta=$('buscar-receta').value;limite=18;actualizarCatalogo();});
     $('limpiar-filtros').addEventListener('click',()=>{Object.keys(seleccion).forEach(k=>delete seleccion[k]);consulta='';$('buscar-receta').value='';limite=18;actualizarCatalogo();});
@@ -214,17 +216,83 @@
     return Nucleo.formatoHora(new Date(Math.ceil(t / cuarto) * cuarto));
   }
 
+  /**
+   * Identifica el progreso local de una receta. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {string} id - Identificador estable de la receta.
+   * @returns {string} Clave de almacenamiento del navegador.
+   >>> claveSesion('arroz-con-bogavante')
+   */
+  function claveSesion(id) { return 'socarrat:cocina:' + id; }
+
+  /**
+   * Formatea una fecha para el selector local. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {number|null} ms - Instante en milisegundos, o null si no hay hora de vuelta.
+   * @returns {string} Fecha local compatible con datetime-local.
+   >>> fechaLocal(Date.now())
+   */
+  function fechaLocal(ms) {
+    if (!Number.isFinite(ms)) return '';
+    const d = new Date(ms);
+    if (!Number.isFinite(d.getTime())) return '';
+    return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  /**
+   * Presenta el punto de parada previsto. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {object} receta - Receta original con un plan de tandas revisado.
+   * @returns {string} Selector y explicación del plan.
+   >>> planTandasHTML(RECETAS[0])
+   */
+  function planTandasHTML(receta) {
+    const plan = Tandas.plan(receta);
+    if (!plan.disponible) return '<details class="panel plan-previo"><summary>Preparar con antelación</summary><p>' + esc(plan.ahora || 'Puedes dejar los ingredientes medidos y los utensilios preparados. Conserva los productos perecederos en la nevera hasta usarlos.') + '</p><p>La cocción guiada de este plato se hace seguida.</p></details>';
+    return '<section class="panel panel-tandas" aria-labelledby="h-tandas"><h2 id="h-tandas">Organiza la cocina</h2>' +
+      '<div class="segmentado"><button id="cocinar-seguido" type="button" aria-pressed="' + !E.enTandas + '">Del tirón</button><button id="cocinar-tandas" type="button" aria-pressed="' + E.enTandas + '">Por tandas</button></div>' +
+      '<div id="plan-tandas"' + (E.enTandas ? '' : ' hidden') + '><p class="tandas-intro">' + esc(plan.titulo) + '</p><div class="tandas-dos"><div><h3>Ahora</h3><p>' + esc(plan.ahora) + '</p></div><div><h3>Al volver</h3><p>' + esc(plan.despues) + '</p></div></div>' +
+      '<label class="vuelta-label" for="hora-vuelta">Hora de vuelta (opcional)</label><input id="hora-vuelta" type="datetime-local" value="' + fechaLocal(E.vueltaMs) + '"><p class="nota">Si no sabes cuándo volverás, déjalo vacío. El horario se calculará al retomar.</p>' +
+      '<details class="conservar-tanda"><summary>Cómo guardar la preparación</summary><p>' + esc(plan.conservacion) + '</p><p>' + (plan.fuentes || []).map(f => '<a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.titulo) + '</a>').join(' · ') + '</p></details></div></section>';
+  }
+
+  /**
+   * Muestra cuatro maridajes adecuados al plato. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {object} receta - Receta que determina el estilo de vino.
+   * @returns {string} Fichas por presupuesto, precio y fuente.
+   >>> maridajesHTML(RECETAS[0])
+   */
+  function maridajesHTML(receta) {
+    const vinos = window.Maridajes.paraReceta(receta);
+    return '<section class="panel maridajes" aria-labelledby="h-vinos"><h2 id="h-vinos">Vinos para acompañar</h2><p class="nota">Precios orientativos en España, sin envío. La ficha indica el tamaño de la botella. Pueden variar según la tienda y la añada.</p><div class="vinos-rejilla">' + vinos.map(v => {
+      const nivel = window.Maridajes.niveles.find(n => n.id === v.nivel);
+      return '<article class="vino-ficha"><p class="vino-nivel">' + esc(nivel ? nivel.nombre : v.nivel) + '</p><h3>' + esc(v.nombre) + '</h3><p class="vino-precio">' + esc(v.precioTexto) + '</p><p class="vino-tipo">' + esc(v.tipo) + (v.zona ? ' · ' + esc(v.zona) : '') + '</p><p>' + esc(v.motivo) + '</p><a href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Referencia de precio<span class="sr-only"> de ' + esc(v.nombre) + '</span></a></article>';
+    }).join('') + '</div><p class="nota">Maridajes editoriales · Referencias de precio revisadas el 20/12/2026.</p></section>';
+  }
+
+  /**
+   * Prepara receta, configuración y progreso recuperable. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {object} r - Receta original del catálogo.
+   >>> renderReceta(RECETAS[0])
+   */
   function renderReceta(r) {
+    limpiarRefresco();
     $('app').onclick=manejarEtiqueta;
     E.base = r;
-    E.comensales = acotarComensales(LS.get('socarrat:comensales:' + r.id, 4));
-    E.receta=r;
+    const guardada = LS.get(claveSesion(r.id), null);
+    const preferencia = LS.get('socarrat:plan:' + r.id, {}) || {};
+    E.comensales = acotarComensales(guardada?.config?.comensales || LS.get('socarrat:comensales:' + r.id, 4));
+    E.enTandas = Tandas.plan(r).disponible && (guardada?.config?.enTandas ?? preferencia.enTandas ?? false) === true;
+    E.vueltaMs = guardada?.config?.vueltaMs ?? preferencia.vueltaMs ?? null;
+    if (!Number.isFinite(E.vueltaMs) || !Number.isFinite(new Date(E.vueltaMs).getTime())) E.vueltaMs = null;
+    E.receta = E.enTandas ? Tandas.preparar(r, E.comensales) : r;
+    E.sesion = Sesion.restaurar(guardada, E.receta, Date.now());
+    if (guardada && !E.sesion) LS.set(claveSesion(r.id), null);
+    r = E.receta;
     E.modo = 'ahora';
     E.horaComer = horaDefectoComer(r);
     const total = Nucleo.duracionTotal(r);
 
-    const prep = r.pasos.map((p, i) => ({ p, i })).filter((x) => x.p.fase === 'preparacion');
-    const ejec = r.pasos.map((p, i) => ({ p, i })).filter((x) => x.p.fase === 'ejecucion');
+    const corte = r.pasos.findIndex(p => p.id === r.pausaTrasPasoId);
+    const prep = r.pasos.map((p, i) => ({ p, i })).filter((x) => E.enTandas ? x.i <= corte : x.p.fase === 'preparacion');
+    const ejec = r.pasos.map((p, i) => ({ p, i })).filter((x) => E.enTandas ? x.i > corte : x.p.fase === 'ejecucion');
     const durFase = (lista) => lista.reduce((a, x) => a + Nucleo.duracionPaso(x.p), 0);
     const bloque = (titulo, lista, cls) =>
       '<div class="fase"><div class="fase-cab"><h3>' + titulo + '</h3><span class="chip">' + esc(Nucleo.formatoDuracion(durFase(lista))) + '</span></div>' +
@@ -235,11 +303,13 @@
         '<header class="receta-cab">' +
           '<a class="volver" href="#inicio">‹ Recetas</a>' +
           '<div class="ilu">' + ilustracion(r.ilustracion, 'class="ilu-svg" width="200" height="200"') + '</div>' +
-          '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(TonoSocarrat.llano(r.subtitulo)) + '</p><p class="guasa-receta">'+esc(TonoSocarrat.gancho(r))+'</p>' +
+          '<h1>' + esc(r.nombre) + '</h1><p class="subtitulo">' + esc(TonoSocarrat.llano(r.subtitulo)) + '</p>' +
           '<div class="chips etiquetas-receta">'+etiquetas(r)+'</div><p class="energia">≈ '+r.kcalPorRacion+' kcal por ración · estimación orientativa</p><details class="detalle-nutricion"><summary>Sobre esta estimación</summary><p>'+esc(r.nutricionMetodo)+' El perfil de salud es una clasificación editorial, no clínica.</p></details>' +
           '<div class="chips"><span class="chip" data-total-receta>' + esc(Nucleo.formatoDuracion(total)) + '</span><span class="chip">' + esc(r.dificultad) + '</span><span class="chip">' + r.pasos.length + ' pasos</span></div>' +
         '</header>' +
-        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Pa tontos»</label><p>Al grano por defecto. Abre «Pa tontos» o «Expláyate» si quieres más.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p><a class="btn btn-sec" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a></div></section>' +
+        '<section id="sesion-guardada" class="panel sesion-guardada" hidden><h2>Tu cocina está guardada</h2><p id="sesion-resumen"></p><div class="acciones"><button id="retomar-guardada" class="btn" type="button">Continuar cocina</button><button id="descartar-guardada" class="btn btn-sec" type="button">Empezar de nuevo</button></div><p id="sesion-nota" class="nota">El progreso se guarda en este navegador.</p></section>' +
+        planTandasHTML(E.base) +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Para tontos»</label><p>Activa esta opción para escuchar también las explicaciones de cada paso.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p><a class="btn btn-sec" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a></div></section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -252,9 +322,9 @@
             '<div id="aviso-muchos" class="aviso-muchos" hidden></div>' +
           '</section>' +
           '<section class="panel p-ing" aria-labelledby="h-ing">' +
-            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">¿Has abierto la nevera y falta justo eso? Despliega «¿Te falta…?» y vemos cómo salvar la función. Las calorías corresponden a la receta original.</p><div id="ing-lista"></div>' +
+            '<h2 id="h-ing">Ingredientes</h2><p class="nota-alternativas">Abre «¿Te falta…?» para consultar sustituciones. Las calorías corresponden a la receta original.</p><div id="ing-lista"></div>' +
             '<div class="acciones"><button id="btn-pdf" class="btn btn-sec btn-ancho">' + ICONO_DOC + '<span id="btn-pdf-txt">Descargar lista de la compra (PDF)</span></button></div>' +
-            '<details class="antes"><summary>Antes de empezar · expláyate</summary><ul>' + r.antesDeEmpezar.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' +
+            '<details class="antes"><summary>Antes de empezar</summary><ul>' + r.antesDeEmpezar.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' +
           '</section>' +
           '<section class="panel p-hor" aria-labelledby="h-hor">' +
             '<h2 id="h-hor">Horario</h2>' +
@@ -264,7 +334,8 @@
             '<div id="no-llegas" class="no-llegas" hidden></div>' +
           '</section>' +
         '</div>' +
-        '<section class="pasos-sec"><h2>Paso a paso</h2>' + bloque('Preparación previa', prep, 'prep') + bloque('Ejecución', ejec, 'ej') + '</section>' +
+        maridajesHTML(E.base) +
+        '<section class="pasos-sec"><h2>Paso a paso</h2>' + bloque(E.enTandas ? 'Primera tanda · preparar y guardar' : 'Preparación previa', prep, 'prep') + bloque(E.enTandas ? 'Segunda tanda · terminar' : 'Ejecución', ejec, 'ej') + '</section>' +
       '</div>' +
       '<div class="barra-comenzar"><button id="btn-comenzar" class="btn">Comenzar</button><small id="barra-fin"></small></div>';
 
@@ -279,10 +350,23 @@
     $('hora-input').addEventListener('input', (ev) => { if (ev.target.value) { E.horaComer = ev.target.value; actualizarHorario(); } });
     $('btn-pdf').addEventListener('click', descargarPDF);
     $('btn-comenzar').addEventListener('click', comenzar);
+    $('retomar-guardada').addEventListener('click', () => comenzar());
+    $('descartar-guardada').addEventListener('click', descartarSesion);
+    if ($('cocinar-seguido')) {
+      $('cocinar-seguido').addEventListener('click', () => elegirTandas(false));
+      $('cocinar-tandas').addEventListener('click', () => elegirTandas(true));
+      $('hora-vuelta').addEventListener('change', () => {
+        const vuelta = new Date($('hora-vuelta').value).getTime();
+        E.vueltaMs = Number.isFinite(vuelta) ? vuelta : null;
+        LS.set('socarrat:plan:' + E.base.id, { enTandas: E.enTandas, vueltaMs: E.vueltaMs });
+        actualizarHorario();
+      });
+    }
 
     pintarIngredientesBase();
     actualizarIngredientes(false, 0);
     actualizarControlesComensales();
+    actualizarSesionBanner();
     actualizarHorario();
     E.refresco = setInterval(actualizarHorario, 30000);
   }
@@ -295,28 +379,35 @@
     let texto='';
     if(b.dataset.cuentaReceta){
       const base=RECETAS.find(r=>r.id===b.dataset.cuentaReceta);
-      texto=base.nombre+'. '+TonoSocarrat.gancho(base)+' '+TonoSocarrat.llano(base.subtitulo)+' Tardarás '+Nucleo.formatoDuracionVoz(Nucleo.duracionTotal(base))+'. Abre la receta, que te lo contamos sin hacernos los listos.';
-    }else if(b.hasAttribute('data-cuenta-especia'))texto=b.closest('.ficha-especia').textContent.replace(/🔊 Cuéntamelo/g,'').replace(/Expláyate · por qué pega/g,'Por qué pega: ');
+      texto=base.nombre+'. '+TonoSocarrat.llano(base.subtitulo)+' Tiempo estimado: '+Nucleo.formatoDuracionVoz(Nucleo.duracionTotal(base))+'.';
+    }else if(b.hasAttribute('data-cuenta-especia'))texto=b.closest('.ficha-especia').textContent.replace(/🔊 Cuéntamelo/g,'').replace(/Ver detalle · por qué combina/g,'Por qué combina: ');
     else {const k=Number(b.dataset.cuentaPaso??b.dataset.cuentaDetalle);const p=E.receta.pasos[k];texto=b.hasAttribute('data-cuenta-detalle')?narrarPaso(E.receta,p):p.titulo+'. '+TonoSocarrat.explicar(p.texto);}
     E.silencio=false;LS.set('socarrat:silencio',false);lector.decir(texto);
   });
 
   function guiaPrincipiante() {
-    return '<details class="guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Tu equipo de medida: el vaso también juega</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. El vaso del cubata no vale por decreto: vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>Tu placa de 0 a 10: no es el volumen de la verbena</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender: que no cunda el pánico</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, cocina por tandas.</p><p>Estas medidas son aproximadas; el vaso no se ha sacado una ingeniería. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
+    return '<details class="guia-principiante"><summary>Medidas caseras y cómo usar la placa</summary><h3>Medir con un vaso</h3><p>Usaremos un <strong>vaso de 250 ml</strong>. Para comprobar su capacidad, vacía una botella de agua de 500 ml en dos vasos idénticos, reparte hasta que tengan el mismo nivel y marca ese nivel. Cada marca son 250 ml. Una botella de 1 litro llena cuatro de esos vasos.</p><p><strong>Cucharada = 15 ml · cucharadita = 5 ml.</strong> Son medidas de referencia; los cubiertos de casa varían. Para secos, rasa el contenido con el borde de un cuchillo, sin apretar. Medio vaso significa la mitad del volumen: en un vaso cónico no es la mitad de la altura.</p><h3>La potencia de la placa, de 0 a 10</h3><dl class="guia-fuegos"><dt>0 · apagado</dt><dd>Puede quedar calor residual.</dd><dt>2–3 · suave</dt><dd>Guisar con burbujas pequeñas y espaciadas.</dd><dt>4–5 · medio</dt><dd>Pochar o sofreír, vigilando que no se queme.</dd><dt>7–8 · vivo</dt><dd>Dorar o saltear, sin dejar que humee el aceite.</dd><dt>8–9 · hervir agua</dt><dd>Después baja al nivel que mantenga el hervor pedido.</dd></dl><p>Estos números son puntos de partida, no temperaturas: cada placa, olla y cantidad responde distinto. Ajusta de un punto en un punto según las señales del paso. El horno se ajusta en °C; no conviertas 180 °C en un número de placa.</p><h3>Antes de encender el fuego</h3><p>Lee la receta completa. Saca y mide los ingredientes, prepara tabla, cuchillo y recipientes. Las cantidades de abajo se adaptan a los comensales; los tiempos no se multiplican. Si la sartén queda llena, dora los alimentos en varias veces.</p><p>Estas medidas son aproximadas. Para repostería y pequeñas cantidades de levadura, una báscula o una cuchara medidora evita errores. No determines si carne o pescado están hechos por el tiempo o la potencia de la placa: utiliza la comprobación que corresponda a la receta y un termómetro de cocina cuando haga falta.</p><details><summary>Referencias de las medidas</summary><p><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">Pesos por volumen · King Arthur Baking</a>. Las equivalencias del vaso están redondeadas. Consulta también el manual de tu placa para ajustar la potencia.</p></details></details>';
   }
   function narrarPaso(r,p){return TonoSocarrat.explicar(window.Principiante.narracion(r,p,E.comensales));}
+  /**
+   * Presenta ayuda sin repetir las instrucciones ni alterar porciones. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {object} p - Paso actual, incluida su guía específica si existe.
+   * @returns {string} Ayuda desplegable con acciones, cantidades y comprobaciones.
+   >>> ayudaPasoHTML(E.receta.pasos[0])
+   */
   function ayudaPasoHTML(p) {
     const d=window.Principiante.detalle(E.receta,p,E.comensales);
-    const cantidades=d.cantidades.length?d.cantidades:E.receta.ingredientes.filter(i=>p.texto.toLocaleLowerCase('es').includes(i.nombre.split(' ')[0].toLocaleLowerCase('es'))).map(i=>{const x=Nucleo.escalarIngrediente(i,E.comensales,E.receta.racionesBase);return x.cantidadTexto+' '+x.nombre;});
+    const cantidades=p.guia||d.cantidades.length?d.cantidades:E.receta.ingredientes.filter(i=>p.texto.toLocaleLowerCase('es').includes(i.nombre.split(' ')[0].toLocaleLowerCase('es'))).map(i=>{const x=Nucleo.escalarIngrediente(i,E.comensales,E.receta.racionesBase);return x.cantidadTexto+' '+x.nombre;});
     const directo=p.texto.replace(/\bsazona\b/gi,'echa una pizca de sal').replace(/\breserva en un plato\b/gi,'deja en un plato para luego').replace(/\brehoga\b/gi,'cocina removiendo').replace(/\bdeja reducir destapado\b/gi,'deja espesar sin tapa');
     const terminos=window.Principiante.terminosPaso(p,d.acciones);
-    return '<details class="ayuda-paso" data-ayuda-paso><summary>💡 Pa tontos<span class="sr-only">: '+esc(p.titulo)+'</span></summary><div class="ayuda-paso-contenido">'+
+    const detalleDistinto=d.acciones.trim()!==p.texto.trim()&&d.acciones.trim()!==directo.trim();
+    return '<details class="ayuda-paso" data-ayuda-paso><summary>💡 Para tontos<span class="sr-only">: '+esc(p.titulo)+'</span></summary><div class="ayuda-paso-contenido">'+
       (cantidades.length?'<p><b>Cantidad total de referencia:</b> '+esc(cantidades.join(' · '))+'</p>':'')+
       '<p><b>Haz esto:</b> '+esc(TonoSocarrat.explicar(directo))+'</p><p><b>Fuego:</b> '+esc(TonoSocarrat.llano(d.fuego))+'</p><p><b>Está listo:</b> '+esc(TonoSocarrat.llano(d.listo))+'</p>'+
       '<button type="button" class="btn btn-sec" data-cuenta-detalle="'+E.receta.pasos.indexOf(p)+'">🔊 Cuéntamelo con detalle</button>'+
-      '<details class="explicacion"><summary>Expláyate · cómo y por qué</summary><p>'+esc(TonoSocarrat.explicar(d.acciones))+'</p>'+(d.porque?'<p>'+esc(d.porque)+'</p>':'')+
-      (terminos.length?'<div class="palabras-cocina">'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>'+esc(t.nombre)+'</summary><p>'+esc(TonoSocarrat.llano(t.texto))+'</p><p><b>Truquito:</b> '+esc(TonoSocarrat.explicar(t.truco))+'</p></details>').join('')+'</div>':'')+
-      '<p>Tiempo orientativo: '+esc(d.tiempo)+'. Manda el punto, no el reloj.</p></details></div></details>';
+      '<details class="explicacion"><summary>Ver detalle · cómo y por qué</summary>'+(detalleDistinto?'<p>'+esc(TonoSocarrat.explicar(d.acciones))+'</p>':'')+(d.porque?'<p>'+esc(d.porque)+'</p>':'')+
+      (terminos.length?'<div class="palabras-cocina">'+terminos.map(t=>'<details class="termino-cocina" data-termino="'+esc(t.id)+'"><summary>'+esc(t.nombre)+'</summary><p>'+esc(TonoSocarrat.llano(t.texto))+'</p><p><b>Consejo:</b> '+esc(TonoSocarrat.explicar(t.truco))+'</p></details>').join('')+'</div>':'')+
+      '<p>Tiempo orientativo: '+esc(d.tiempo)+'. Comprueba el punto antes de continuar.</p></details></div></details>';
   }
 
   function actualizarPasosGuiados(){
@@ -339,7 +430,7 @@
       '<div class="paso-meta"><span class="paso-hora" data-h="' + i + '">--:--</span><span class="paso-num">Paso ' + (i + 1) + '</span><span class="chip ' + (manual ? 'chip-manual' : '') + '">' + esc(chip) + '</span></div>' +
       '<h4>' + esc(p.titulo) + '</h4><button type="button" class="btn btn-sec" data-cuenta-paso="'+i+'">🔊 Cuéntamelo<span class="sr-only">: '+esc(p.titulo)+'</span></button><button type="button" class="btn btn-sec" data-desde-paso="'+i+'">Seguir desde aquí</button><p class="paso-original">' + esc(TonoSocarrat.explicar(p.texto)) + '</p>' +
       '<div data-guia-paso="'+i+'">'+ayudaPasoHTML(p)+'</div>' +
-      (p.consejo ? '<details class="explicacion"><summary>Expláyate · un truco</summary><div class="consejo">' + esc(TonoSocarrat.explicar(p.consejo)) + '</div></details>' : '') +
+      (p.consejo ? '<details class="explicacion"><summary>Ver detalle · un truco</summary><div class="consejo">' + esc(TonoSocarrat.explicar(p.consejo)) + '</div></details>' : '') +
       '</li>';
   }
 
@@ -356,13 +447,14 @@
         '<div class="ing-fila"><span class="cant"><span class="cant-in" data-cant="' + esc(l.id) + '"></span></span>' +
         '<div class="ing-nombre"><span data-nombre="' + esc(l.id) + '"></span>' +
         (l.nota ? ' <span class="nota">' + esc(l.nota) + '</span>' : '') +
-        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Pa tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details><details class="falta-ingrediente"><summary>¿Te falta '+esc(l.nombre.toLocaleLowerCase('es'))+'?</summary><div data-alternativa="'+esc(l.id)+'"></div></details></div></div>'
+        (l.opcional ? ' <span class="opc">(opcional)</span>' : '') + '<details class="ayuda-ingrediente"><summary>Para tontos · cómo medir<span class="sr-only"> '+esc(l.nombre)+'</span></summary><small class="medida-casera" data-medida="'+esc(l.id)+'"></small></details><details class="falta-ingrediente"><summary>¿Te falta '+esc(l.nombre.toLocaleLowerCase('es'))+'?</summary><div data-alternativa="'+esc(l.id)+'"></div></details></div></div>'
       ).join('') + '</div>'
     ).join('');
   }
 
   // sentido: +1 sube, -1 baja, 0 sin animación
   function actualizarIngredientes(animar, sentido) {
+    if (E.enTandas && !E.sesion) E.receta = Tandas.preparar(E.base, E.comensales);
     E.base.ingredientes.map(i=>Nucleo.escalarIngrediente(i,E.comensales,E.base.racionesBase)).forEach((l) => {
       const c = document.querySelector('[data-cant="' + l.id + '"]');
       const n = document.querySelector('[data-nombre="' + l.id + '"]');
@@ -370,7 +462,7 @@
       const medida=document.querySelector('[data-medida="'+l.id+'"]');
       if(medida)medida.textContent=TonoSocarrat.explicar(window.Principiante.medida(E.base.ingredientes.find(i=>i.id===l.id),E.comensales,E.receta.racionesBase),'medida');
       const alternativa=document.querySelector('[data-alternativa="'+l.id+'"]');
-      if(alternativa){const a=window.Sustituciones.alternativa(E.base,E.base.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><details><summary>Expláyate</summary><p>'+esc(TonoSocarrat.explicar(a.haz,'falta'))+'</p><p><b>Qué cambia:</b> '+esc(TonoSocarrat.llano(a.cambia))+'</p><p>'+esc(TonoSocarrat.llano(a.pasos))+'</p></details>';}
+      if(alternativa){const a=window.Sustituciones.alternativa(E.base,E.base.ingredientes.find(i=>i.id===l.id),E.comensales);alternativa.innerHTML='<strong>'+esc(a.opcion)+'</strong><details><summary>Ver detalle</summary><p>'+esc(TonoSocarrat.explicar(a.haz,'falta'))+'</p><p><b>Qué cambia:</b> '+esc(TonoSocarrat.llano(a.cambia))+'</p><p>'+esc(TonoSocarrat.llano(a.pasos))+'</p></details>';}
       if (!c) return;
       const cantidad=l.cantidadTexto;
       if (c.textContent === cantidad) return;
@@ -394,11 +486,12 @@
 
   function actualizarControlesComensales() {
     $('num').textContent = E.comensales;
-    $('menos').disabled = E.comensales <= 1;
-    $('mas').disabled = E.comensales >= 12;
+    $('menos').disabled = !!E.sesion || E.comensales <= 1;
+    $('mas').disabled = !!E.sesion || E.comensales >= 12;
   }
 
   function cambiarComensales(delta) {
+    if (E.sesion) return;
     const n = acotarComensales(E.comensales + delta);
     if (n === E.comensales) return;
     E.comensales = n;
@@ -414,27 +507,104 @@
     $('modo-ahora').setAttribute('aria-pressed', String(modo === 'ahora'));
     $('modo-comer').setAttribute('aria-pressed', String(modo === 'comer'));
     $('hora-input').hidden = modo !== 'comer';
+    if ($('hora-vuelta')) $('hora-vuelta').disabled = modo === 'comer' || !!E.sesion;
     actualizarHorario();
   }
 
+  /**
+   * Cambia la organización antes de empezar. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {boolean} activo - Activa la receta dividida en dos tandas.
+   >>> elegirTandas(true)
+   */
+  function elegirTandas(activo) {
+    if (E.sesion) return;
+    LS.set('socarrat:plan:' + E.base.id, { enTandas: activo, vueltaMs: E.vueltaMs });
+    renderReceta(E.base);
+  }
+
+  /**
+   * Ofrece continuar sin perder el progreso. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Utiliza la sesión local de la receta visible.
+   >>> actualizarSesionBanner()
+   */
+  function actualizarSesionBanner() {
+    if (!$('sesion-guardada')) return;
+    const hay = !!E.sesion && E.sesion.estado !== 'terminado';
+    $('sesion-guardada').hidden = !hay;
+    $('btn-comenzar').textContent = hay ? 'Continuar cocina' : E.enTandas ? 'Comenzar primera tanda' : 'Comenzar';
+    if (hay) {
+      const p = E.receta.pasos[E.sesion.indice];
+      $('sesion-resumen').textContent = E.sesion.estado === 'entreTandas' ? 'Primera tanda terminada. La siguiente empieza cuando retomes.' : 'Paso ' + (E.sesion.indice + 1) + ': ' + p.titulo + '. El reloj conserva el tiempo transcurrido.';
+    }
+    for (const id of ['cocinar-seguido', 'cocinar-tandas', 'hora-vuelta', 'modo-ahora', 'modo-comer', 'hora-input']) if ($(id)) $(id).disabled = hay;
+    const corte = E.receta.pasos.findIndex(p => p.id === E.receta.pausaTrasPasoId);
+    document.querySelectorAll('[data-desde-paso]').forEach(b => {
+      const segundaTanda = E.enTandas && corte >= 0 && Number(b.dataset.desdePaso) >= corte;
+      b.disabled = hay || segundaTanda;
+      b.title = hay ? 'Continúa la sesión guardada desde el botón principal.' : segundaTanda ? 'La segunda tanda se inicia al retomar la preparación guardada.' : '';
+    });
+    actualizarControlesComensales();
+  }
+
+  /**
+   * Pide una segunda pulsación para borrar el progreso. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Utiliza la receta visible y su botón de reinicio.
+   >>> descartarSesion()
+   */
+  function descartarSesion() {
+    const boton = $('descartar-guardada');
+    if (boton.dataset.confirmar !== 'si') {
+      boton.dataset.confirmar = 'si';
+      boton.textContent = 'Confirmar nueva sesión';
+      $('sesion-nota').textContent = 'Se borrará el progreso de esta receta. Pulsa de nuevo para comenzar desde cero.';
+      return;
+    }
+    LS.set(claveSesion(E.base.id), null);
+    E.sesion = null;
+    renderReceta(E.base);
+  }
+
+  /**
+   * Calcula el horario con las acciones reales del usuario. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {number} ahora - Instante actual en milisegundos.
+   * @returns {object} Horario de la receta y de sus tandas.
+   >>> horarioActual(Date.now())
+   */
+  function horarioActual(ahora) {
+    return window.PlanificacionCocina.calcular(E.receta, { ahora, modo: E.modo, horaComer: E.horaComer, vueltaMs: E.vueltaMs, estado: C || E.sesion || null });
+  }
+
+  /**
+   * Repinta horas sin recortar cocciones pendientes. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Usa receta, plan y progreso actuales.
+   >>> actualizarHorario()
+   */
   function actualizarHorario() {
     if (!E.receta || !$('resumen')) return;
-    const h = Nucleo.calcularHorario(E.receta, { modo: E.modo, ahora: new Date(), horaComer: E.horaComer });
+    const h = horarioActual(Date.now());
     document.querySelectorAll('[data-h]').forEach((el) => {
-      el.textContent = Nucleo.formatoHora(h.pasos[Number(el.getAttribute('data-h'))].inicio);
+      const indice = Number(el.getAttribute('data-h'));
+      const paso = h.pasos[indice];
+      el.textContent = !paso?.inicio ? '—' : h.sinHoraVuelta && indice > h.corte ? 'Al volver' : Nucleo.formatoHora(paso.inicio);
     });
-    $('resumen').innerHTML = 'Empiezas a las <b>' + Nucleo.formatoHora(h.inicio) + '</b> · Comes a las <b>' + Nucleo.formatoHora(h.fin) + '</b>' + (h.manana ? ' (mañana)' : '');
+    if (h.sinHoraVuelta) {
+      $('resumen').textContent = 'Primera tanda lista hacia las ' + Nucleo.formatoHora(h.primeraFin) + '. Al volver quedan aproximadamente ' + Nucleo.formatoDuracion(h.segundaSeg) + '.';
+    } else if (h.enTandas && !(C || E.sesion)?.tandaRetomadaMs && !(C || E.sesion)?.pausaTandaMs) {
+      $('resumen').textContent = 'Primera tanda: hasta las ' + Nucleo.formatoHora(h.primeraFin) + '. Retomas hacia las ' + Nucleo.formatoHora(new Date(h.retomarMs)) + ' y terminas a las ' + Nucleo.formatoHora(h.fin) + '.';
+    } else {
+      $('resumen').textContent = (h.condicional ? 'Si continúas ahora, terminas hacia las ' : 'Terminas hacia las ') + Nucleo.formatoHora(h.fin) + (h.manana ? ' (mañana)' : '') + '.';
+    }
     const nl = $('no-llegas');
-    if (E.modo === 'comer' && h.noLlegas) {
+    if (E.modo === 'comer' && h.noLlegas && !C && !E.sesion) {
       nl.hidden = false;
-      nl.innerHTML = '<span>No llegas: tendrías que haber empezado a las ' + Nucleo.formatoHora(h.inicio) + '. Si empiezas ya, comerías a las ' + Nucleo.formatoHora(h.finSiEmpiezasYa) + '.</span>' +
+      nl.innerHTML = '<span>La hora elegida no deja tiempo suficiente. Empezando ahora, la previsión es ' + Nucleo.formatoHora(h.finSiEmpiezasYa) + '.</span>' +
         '<button class="btn btn-sec" id="nl-ahora">Empezar ahora</button>';
       $('nl-ahora').addEventListener('click', () => setModo('ahora'));
     } else {
       nl.hidden = true;
       nl.textContent = '';
     }
-    $('barra-fin').textContent = 'Terminas hacia las ' + Nucleo.formatoHora(h.finSiEmpiezasYa);
+    $('barra-fin').textContent = h.sinHoraVuelta ? 'Preparas ahora · terminas al volver' : 'Previsión: ' + Nucleo.formatoHora(h.finSiEmpiezasYa || h.fin);
   }
 
   // ---------- 7.5 PDF ----------
@@ -601,28 +771,47 @@
   // ---------- 7.8 Modo cocina ----------
   let C = null;
   let rafId = 0, intervalo = 0, wakeLock = null;
-  let indicePintado = -1, ultimoSegEta = -1, salirTimer = 0, salirArmado = false;
+  let indicePintado = -1, estadoPintado = '', ultimoSegEta = -1, salirTimer = 0, salirArmado = false;
   const LARGO_ARCO = 2 * Math.PI * 90;
 
+  /**
+   * Mantiene la pantalla encendida durante la cocina activa. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Utiliza el estado de cocina y la visibilidad de la página.
+   >>> pedirWakeLock()
+   */
   async function pedirWakeLock() {
     try {
+      if (wakeLock && !wakeLock.released) return;
       if ('wakeLock' in navigator && document.visibilityState === 'visible') {
         const wl = await navigator.wakeLock.request('screen');
-        if ($('cocina').hidden || !C) { wl.release().catch(() => {}); return; }
+        if ($('cocina').hidden || !C || C.estado === 'entreTandas' || C.estado === 'terminado') { wl.release().catch(() => {}); return; }
         wakeLock = wl;
       }
     } catch (e) { wakeLock = null; }
   }
 
+  /**
+   * Inicia o recupera la cocina con confirmación de pasos. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {number|Event} desde - Índice elegido, o evento del botón de inicio.
+   >>> comenzar(0)
+   */
   function comenzar(desde=0) {
     if(typeof desde!=='number')desde=0;
+    const continuar = !!E.sesion;
+    const corte = E.receta.pasos.findIndex(p => p.id === E.receta.pausaTrasPasoId);
+    if (!continuar && E.enTandas && corte >= 0 && desde >= corte) return;
     Audio.iniciar();
     const v = Number(window.SOCARRAT_VELOCIDAD) || 1;
-    indicePintado = -1; ultimoSegEta = -1;
-    let inicio=Nucleo.cocinaInicial(E.receta,Date.now(),v);
-    if(desde>0)inicio=Nucleo.cocinaReducir({...inicio.estado,indice:desde},{tipo:'REINICIAR_PASO',ahora:Date.now()});
+    indicePintado = -1; estadoPintado = ''; ultimoSegEta = -1;
+    const ahora = Date.now();
+    let inicio = continuar ? { estado: E.sesion, efectos: [] } : Nucleo.cocinaInicial(E.receta, ahora, v, { confirmarPasos: true, pausaTrasPasoId: E.receta.pausaTrasPasoId || null, desdeIndice: desde });
+    if (!continuar && desde === 0) {
+      const previsto = horarioActual(ahora);
+      if (!previsto.sinHoraVuelta) inicio.estado.finPrevistoInicialMs = previsto.fin.getTime();
+    }
     aplicar(inicio,true);
     abrirOverlay(); pedirWakeLock();
+    if (continuar) despachar('TICK');
     try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignorar */ }
     clearInterval(intervalo);
     intervalo = setInterval(() => despachar('TICK'), 250);
@@ -630,15 +819,65 @@
     bucleAnillo();
   }
 
+  /**
+   * Aplica una acción al reloj real. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {string} tipo - Acción del motor de cocina.
+   >>> despachar('HECHO')
+   */
   function despachar(tipo) {
     if (!C) return;
+    const estabaTerminado = C.estado === 'terminado';
+    if (tipo === 'RETOMAR_TANDA') {
+      if (!$('ck-conservado').checked) return;
+      const espera = Date.now() - C.pausaTandaMs;
+      if (espera > (C.receta.infoTandas?.maxHoras || 24) * 3600000) return;
+    }
     aplicar(Nucleo.cocinaReducir(C, { tipo, ahora: Date.now() }),tipo!=='TICK');
+    if (estabaTerminado && C.estado !== 'terminado') {
+      cancelAnimationFrame(rafId);
+      bucleAnillo();
+    }
+    if (tipo === 'RETOMAR_TANDA' || estabaTerminado) pedirWakeLock();
   }
 
+  /**
+   * Guarda únicamente el progreso serializable. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Utiliza la sesión actual y la configuración visible.
+   >>> guardarSesionActual()
+   */
+  function guardarSesionActual() {
+    if (!C) return;
+    if (C.estado === 'terminado') {
+      LS.set(claveSesion(C.receta.id), null);
+      E.sesion = null;
+      return;
+    }
+    const datos = Sesion.empaquetar(C, { comensales: E.comensales, enTandas: !!C.pausaTrasPasoId, vueltaMs: E.vueltaMs }, Date.now());
+    E.persistenciaOk = !!datos && LS.set(claveSesion(C.receta.id), datos);
+    E.sesion = C;
+    setTxt($('ck-guardado'), E.persistenciaOk ? 'Progreso guardado en este navegador.' : 'No se ha podido guardar el progreso. Mantén esta página abierta.');
+  }
+
+  /**
+   * Coordina estado, persistencia, sonido e interfaz. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {object} r - Resultado del motor, con estado y efectos.
+   * @param {boolean} primero - Indica una acción directa del usuario.
+   >>> aplicar(Nucleo.cocinaInicial(E.receta, Date.now(), 1), true)
+   */
   function aplicar(r, primero) {
+    const cambiado = C !== r.estado;
     C = r.estado;
+    if (cambiado) {
+      ultimoSegEta = -1;
+      guardarSesionActual();
+      if ((C.estado === 'entreTandas' || C.estado === 'terminado') && wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
     ejecutarEfectos(r.efectos, !!primero);
     pintarCocina();
+    if (cambiado) actualizarHorario();
   }
 
   function ejecutarEfectos(efectos, primero) {
@@ -648,7 +887,7 @@
       switch (e.tipo) {
         case 'fin': Audio.fin(0); desfase = 0.8; hubo = true; break;
         case 'campana': Audio.campana(desfase, primero ? 0.6 : 1); break;
-        case 'voz': Voz.decir(E.principiante&&C&&C.estado!=='terminado'?narrarPaso(C.receta,C.receta.pasos[C.indice]):TonoSocarrat.explicar(e.texto), (primero || !hayCampana) ? 0 : (hubo ? 1700 : 900)); break;
+        case 'voz': Voz.decir(!e.aviso&&E.principiante&&C&&C.estado!=='terminado'&&C.estado!=='entreTandas'?narrarPaso(C.receta,C.receta.pasos[C.indice]):TonoSocarrat.explicar(e.texto), (primero || !hayCampana) ? 0 : (hubo ? 1700 : 900)); break;
         case 'tic': Audio.tic(e.agudo); break;
         case 'fanfarria': Audio.fanfarria(desfase); break;
         case 'callar': Voz.callar(); break;
@@ -671,11 +910,24 @@
     el.classList.add('entra');
   }
 
+  /**
+   * Muestra confirmación, pausa breve o descanso entre tandas. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Lee el estado de cocina actual.
+   >>> pintarCocina()
+   */
   function pintarCocina() {
     if (!C) return;
     const pasos = C.receta.pasos;
     const p = pasos[C.indice];
     const cocina = $('cocina');
+    const entreTandas = C.estado === 'entreTandas';
+    $('ck-tanda').hidden = !entreTandas;
+    $('ck-paso-contenido').hidden = entreTandas;
+    if (entreTandas && estadoPintado !== 'entreTandas') {
+      $('ck-conservado').checked = false;
+      $('ck-tanda-texto').textContent = C.receta.infoTandas?.despues || 'La siguiente tanda empieza cuando pulses «Retomar cocina».';
+    }
+    estadoPintado = C.estado;
     cocina.classList.toggle('fase-ejecucion', p.fase === 'ejecucion');
     setTxt($('ck-num'), 'Paso ' + (C.indice + 1) + ' de ' + pasos.length);
     setTxt($('ck-fase'), p.fase === 'preparacion' ? 'Preparación previa' : 'Ejecución');
@@ -695,17 +947,23 @@
       $('cocina').querySelector('.cocina-cuerpo').scrollTop = 0;
     }
     const pr = $('ck-principal');
-    pr.classList.toggle('hecho', C.estado === 'esperandoManual');
-    setTxt(pr, C.estado === 'pausado' ? 'Seguir' : (C.estado === 'esperandoManual' ? 'Hecho' : 'Pausa'));
-    const ant = $('ck-anterior'); if (ant.disabled !== (C.indice === 0)) ant.disabled = C.indice === 0;
-    const mas = $('ck-mas'); if (mas.hidden !== (C.estado === 'esperandoManual')) mas.hidden = C.estado === 'esperandoManual';
+    const confirmar = C.estado === 'esperandoManual' || C.estado === 'esperandoConfirmacion';
+    pr.classList.toggle('hecho', confirmar || entreTandas);
+    setTxt(pr, entreTandas ? 'Retomar cocina' : C.estado === 'pausado' ? 'Seguir' : confirmar ? 'Hecho' : 'Pausar reloj');
+    const fueraDePlan = entreTandas && Date.now() - C.pausaTandaMs > (C.receta.infoTandas?.maxHoras || 24) * 3600000;
+    pr.disabled = entreTandas && (!$('ck-conservado').checked || fueraDePlan);
+    if (entreTandas) $('ck-tanda-tiempo').textContent = fueraDePlan ? 'Han pasado más de 24 horas. Este plan no permite reanudar automáticamente: revisa la conservación de la comida antes de usarla.' : 'Comprueba que la preparación ha seguido refrigerada. El reloj no puede comprobar su conservación.';
+    $('ck-anterior').disabled = C.indice === 0 || entreTandas;
+    $('ck-siguiente-btn').hidden = confirmar || entreTandas;
+    $('ck-secundarios').hidden = entreTandas;
+    $('ck-mas').hidden = C.estado === 'esperandoManual';
     $('ck-reloj').classList.toggle('parpadea', C.estado === 'pausado');
     const fin = $('ck-final'), terminado = C.estado === 'terminado';
     if (fin.hidden === terminado) {
       fin.hidden = !terminado;
       if (terminado) { try { $('ck-volver').focus({ preventScroll: true }); } catch (e) { /* ignorar */ } }
     }
-    if (terminado) { $('ck-progreso').style.transform = 'scaleX(1)'; setTxt($('ck-eta'), Nucleo.formatoHora(new Date())); }
+    if (terminado) { $('ck-progreso').style.transform = 'scaleX(1)'; setTxt($('ck-eta'), Nucleo.formatoHora(Nucleo.cocinaEta(C, Date.now()))); }
     setAttr($('ck-silencio'), 'aria-pressed', String(!E.silencio));
     const onda = $('ck-onda'), disp = E.silencio ? 'none' : '';
     if (onda.style.display !== disp) onda.style.display = disp;
@@ -714,6 +972,11 @@
   function setTxt(el, v) { if (el.textContent !== v) el.textContent = v; }
   function setAttr(el, a, v) { if (el.getAttribute(a) !== v) el.setAttribute(a, v); }
 
+  /**
+   * Actualiza reloj y previsión con tiempo de pared. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Usa las marcas temporales del estado actual.
+   >>> bucleAnillo()
+   */
   function bucleAnillo() {
     if (!C || $('cocina').hidden) return;
     const ahora = Date.now();
@@ -722,6 +985,7 @@
     if (C.estado === 'esperandoManual') {
       const seg = Math.floor((ahora - C.inicioPasoMs) * C.velocidad / 1000);
       setTxt(reloj, '+' + Nucleo.formatoReloj(seg * 1000));
+      setTxt($('ck-reloj-sub'), 'tiempo empleado · tú confirmas');
       anillo.classList.remove('urgente');
       arco.style.strokeDashoffset = '';
     } else if (C.estado === 'corriendo' || C.estado === 'pausado') {
@@ -731,18 +995,42 @@
       setTxt($('ck-reloj-sub'), 'de ' + Nucleo.formatoReloj(dur));
       arco.style.strokeDashoffset = String(LARGO_ARCO * (1 - Math.min(1, Math.max(0, restante / dur))));
       anillo.classList.toggle('urgente', C.estado === 'corriendo' && restante > 0 && restante <= 10000);
+    } else if (C.estado === 'esperandoConfirmacion') {
+      setTxt(reloj, '+' + Nucleo.formatoReloj(Math.max(0, ahora - C.finMs)));
+      setTxt($('ck-reloj-sub'), 'tiempo adicional · comprueba el punto');
+      arco.style.strokeDashoffset = String(LARGO_ARCO);
+      anillo.classList.remove('urgente');
     } else {
       anillo.classList.remove('urgente');
     }
     if (C.estado !== 'terminado') {
       $('ck-progreso').style.transform = 'scaleX(' + Nucleo.cocinaProgreso(C, ahora).toFixed(4) + ')';
       const s = Math.floor(ahora / 1000);
-      if (s !== ultimoSegEta) { ultimoSegEta = s; $('ck-eta').textContent = Nucleo.formatoHora(Nucleo.cocinaEta(C, ahora)); }
+      if (s !== ultimoSegEta) {
+        ultimoSegEta = s;
+        const h = horarioActual(ahora);
+        const primera = h.sinHoraVuelta && C.indice <= h.corte;
+        setTxt($('ck-eta-label'), primera ? 'Primera tanda' : C.estado === 'entreTandas' ? 'Si retomas ahora' : 'Terminas');
+        setTxt($('ck-eta'), Nucleo.formatoHora(primera ? h.primeraFin : h.fin));
+        let ajuste = 'El horario se ajusta al tiempo que necesitas.';
+        if (C.estado === 'entreTandas') ajuste = 'La segunda tanda está pendiente. No hay un paso de cocción en marcha.';
+        else if (C.estado === 'pausado') ajuste = 'Reloj pausado. La previsión supone continuar ahora; el fuego no se apaga desde la app.';
+        else if (C.estado === 'esperandoConfirmacion') ajuste = 'Tiempo cumplido. Comprueba el punto y pulsa «Hecho» cuando termines.';
+        else if (h.desfaseMs >= 60000 && !primera) ajuste = 'Horario actualizado: +' + Math.ceil(h.desfaseMs / 60000) + ' min sobre la previsión inicial.';
+        setTxt($('ck-ajuste'), ajuste);
+        actualizarHorario();
+      }
       rafId = requestAnimationFrame(bucleAnillo);
     }
   }
 
+  /**
+   * Cierra la guía conservando el tiempo real. Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {boolean} sinFoco - Evita devolver el foco al cambiar de receta.
+   >>> cerrarCocina(false)
+   */
   function cerrarCocina(sinFoco) {
+    guardarSesionActual();
     clearInterval(intervalo); intervalo = 0;
     cancelAnimationFrame(rafId);
     clearTimeout(salirTimer); salirArmado = false;
@@ -754,6 +1042,8 @@
     try { if (document.fullscreenElement && document.exitFullscreen) { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* ignorar */ }
     $('cocina').hidden = true;
     C = null;
+    actualizarSesionBanner();
+    actualizarHorario();
     if (!sinFoco) { const b = $('btn-comenzar'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* ignorar */ } } }
   }
 
@@ -763,7 +1053,7 @@
     salirArmado = true;
     let av = document.querySelector('.salir-aviso');
     if (!av) { av = document.createElement('div'); av.className = 'salir-aviso'; av.setAttribute('role', 'status'); $('cocina').appendChild(av); }
-    av.textContent = 'Pulsa otra vez para salir';
+    av.textContent = 'Pulsa otra vez para cerrar. Cerrar la guía no apaga el fuego.';
     clearTimeout(salirTimer);
     salirTimer = setTimeout(() => { salirArmado = false; const a = document.querySelector('.salir-aviso'); if (a) a.remove(); }, 3000);
   }
@@ -772,8 +1062,10 @@
     $('cocina').addEventListener('click', () => Audio.iniciar(), true);
     $('ck-principal').addEventListener('click', () => {
       if (!C) return;
-      despachar(C.estado === 'corriendo' ? 'PAUSAR' : (C.estado === 'pausado' ? 'REANUDAR' : 'HECHO'));
+      despachar(C.estado === 'entreTandas' ? 'RETOMAR_TANDA' : C.estado === 'corriendo' ? 'PAUSAR' : (C.estado === 'pausado' ? 'REANUDAR' : 'HECHO'));
     });
+    $('ck-conservado').addEventListener('change', pintarCocina);
+    $('ck-guardar-cerrar').addEventListener('click', () => cerrarCocina());
     $('ck-anterior').addEventListener('click', () => despachar('ANTERIOR'));
     $('ck-siguiente-btn').addEventListener('click', () => despachar('SIGUIENTE'));
     $('ck-voz').addEventListener('click', () => {E.silencio=false;LS.set('socarrat:silencio',false);despachar('REPETIR_VOZ');});
@@ -795,11 +1087,13 @@
     });
 
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') guardarSesionActual();
       if (document.visibilityState === 'visible' && !$('cocina').hidden && C) {
         try { if (Audio.ctx && Audio.ctx.state !== 'running') Audio.ctx.resume().catch(() => {}); } catch (e) { /* ignorar */ }
         despachar('TICK'); pedirWakeLock();
       }
     });
+    window.addEventListener('pagehide', guardarSesionActual);
   }
 
   function alternarSilencio() {
@@ -818,3 +1112,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
   else arrancar();
 })();
+

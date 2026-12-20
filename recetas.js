@@ -3,7 +3,7 @@ var RECETAS = [
 {
   id: 'arroz-con-bogavante',
   nombre: 'Arroz con bogavante',
-  subtitulo: 'Caldoso, a la manera de siempre: sofrito oscuro, fumet con azafrán y el bogavante entero dentro.',
+  subtitulo: 'Arroz caldoso con sofrito oscuro, fumet con azafrán y bogavante.',
   dificultad: 'Media',
   racionesBase: 4,
   ilustracion: 'bogavante',
@@ -87,16 +87,16 @@ var RECETAS = [
       texto:'Mantén un hervor vivo a fuego fuerte durante 10 minutos. En lugar de remover con la cuchara, mueve la cazuela de vez en cuando cogiéndola por las asas.',
       voz:'Fuego fuerte, hervor vivo, diez minutos. Mueve la cazuela por las asas en vez de remover.' },
     { id:'bogavante-dentro', fase:'ejecucion', titulo:'Bogavante dentro, fuego medio', duracionSeg:420,
-      texto:'Coloca los trozos de bogavante sobre el arroz, con la carne hacia abajo, y húndelos un poco. Baja a fuego medio y deja que siga cociendo 7 minutos. Si ves que se queda seco, añade el fumet reservado: tiene que quedar caldoso, con el grano nadando en caldo.',
+      texto:'Coloca los trozos de bogavante sobre el arroz, con la carne hacia abajo, y húndelos un poco. Baja a fuego medio y deja que siga cociendo 7 minutos. Si ves que se queda seco, añade el fumet reservado: tiene que quedar caldoso, con caldo visible entre los granos.',
       voz:'Pon el bogavante sobre el arroz con la carne hacia abajo y baja a fuego medio. Si se seca, añade el fumet reservado.',
-      consejo:'Debe quedar más caldo del que parece: el arroz lo seguirá bebiendo en la mesa.' },
+      consejo:'Debe quedar más caldo del que parece: el arroz seguirá absorbiendo caldo después de servir.' },
     { id:'punto', fase:'ejecucion', titulo:'Comprueba el punto', duracionSeg:null, duracionEstimadaSeg:60,
       texto:'Prueba un grano: debe estar al dente, con un puntito firme en el centro. Rectifica de sal y, si hace falta, añade caldo caliente. Apaga el fuego y pulsa «Hecho».',
       voz:'Prueba un grano: tiene que estar al dente. Rectifica de sal, apaga el fuego y pulsa hecho.' },
     { id:'reposo', fase:'ejecucion', titulo:'Reposo', duracionSeg:180,
       texto:'Tapa la cazuela con un paño limpio y deja reposar 3 minutos fuera del fuego. El arroz termina de hacerse con el calor que le queda.',
       voz:'Tapa la cazuela con un paño y deja reposar tres minutos fuera del fuego.',
-      consejo:'En un arroz caldoso el reposo es corto: si esperas más, el grano se pasa y se bebe el caldo.' },
+      consejo:'En un arroz caldoso el reposo es corto: si esperas más, el grano se pasa y absorbe demasiado caldo.' },
     { id:'servir', fase:'ejecucion', titulo:'A la mesa', duracionSeg:null, duracionEstimadaSeg:60,
       texto:'Espolvorea perejil picado si quieres y sirve enseguida en platos hondos, con un trozo de cola y una pinza para cada uno. ¡Que aproveche!',
       voz:'Sirve enseguida en platos hondos. Que aproveche.' }
@@ -562,7 +562,7 @@ var RECETAS = [
 {
   "id": "fabada-asturiana",
   "nombre": "Fabada asturiana",
-  "subtitulo": "Fabes cremosas, compango y caldo ligado: una olla tranquila, sin prisas y sin remover.",
+  "subtitulo": "Fabes cremosas, compango y caldo ligado, con cocción lenta y sin remover.",
   "dificultad": "Fácil",
   "racionesBase": 4,
   "ilustracion": "fabada",
@@ -851,3 +851,4 @@ const adicionales = typeof module === 'object' && module.exports ? require('./re
 RECETAS.push(...adicionales);
 if (typeof window !== 'undefined') window.RECETAS = RECETAS;
 if (typeof module === 'object' && module.exports) module.exports = RECETAS;
+

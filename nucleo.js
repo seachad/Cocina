@@ -214,39 +214,143 @@
   }
 
   // ---------- 6.6 Modo cocina ----------
+  /**
+   * Convierte la duración cronometrada a milisegundos reales.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} paso - Paso con duracionSeg.
+   * @param {number} vel - Velocidad positiva de reproducción.
+   * @returns {number} Duración del temporizador.
+   >>> durMs({ duracionSeg: 60 }, 1)
+   */
   function durMs(paso, vel) { return paso.duracionSeg * 1000 / vel; }
 
+  /**
+   * Compone la instrucción hablada de un paso.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado que contiene la receta.
+   * @param {number} i - Índice del paso que se quiere escuchar.
+   * @returns {string} Instrucción y duración, cuando es fija.
+   >>> textoVoz(estado, 0)
+   */
   function textoVoz(est, i) {
     const pasos = est.receta.pasos, p = pasos[i];
     return 'Paso ' + (i + 1) + ' de ' + pasos.length + '. ' + p.titulo + '. ' + p.voz +
       (p.duracionSeg ? ' Tiempo: ' + formatoDuracionVoz(p.duracionSeg) + '.' : '');
   }
 
+  /**
+   * Inicia un paso completo y descarta el historial que se va a repetir.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado anterior, que no se modifica.
+   * @param {number} i - Índice válido de la receta.
+   * @param {number} ahora - Instante actual en milisegundos Unix.
+   * @returns {Object} Nuevo estado y efectos de inicio.
+   >>> iniciarPaso(estado, 2, Date.now())
+   */
   function iniciarPaso(est, i, ahora) {
     const paso = est.receta.pasos[i];
-    const n = Object.assign({}, est, { indice: i, inicioPasoMs: ahora, ultimoTic: 11, restanteMs: null, pausadoDesde: null });
-    if (paso.duracionSeg) { n.estado = 'corriendo'; n.finMs = ahora + durMs(paso, est.velocidad); n.durTotalMs = durMs(paso, est.velocidad); }
-    else { n.estado = 'esperandoManual'; n.finMs = null; n.durTotalMs = null; }
+    const n = Object.assign({}, est, {
+      indice: i, inicioPasoMs: ahora, ultimoTic: 11, restanteMs: null,
+      pausadoDesde: null, finalizadoMs: null,
+      historial: (est.historial || []).filter((registro) => registro.indice < i)
+    });
+    if (paso.duracionSeg) {
+      n.estado = 'corriendo'; n.finMs = ahora + durMs(paso, est.velocidad);
+      n.durTotalMs = durMs(paso, est.velocidad);
+    } else {
+      n.estado = 'esperandoManual'; n.finMs = null; n.durTotalMs = null;
+    }
     return { estado: n, efectos: [{ tipo: 'campana' }, { tipo: 'voz', texto: textoVoz(est, i) }] };
   }
 
-  function terminar(est) {
-    const n = Object.assign({}, est, { estado: 'terminado', finMs: null, restanteMs: null, pausadoDesde: null });
+  /**
+   * Cierra la sesión conservando su hora real de finalización.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado con el último paso registrado.
+   * @param {number} ahora - Instante real de finalización.
+   * @returns {Object} Estado terminado y celebración única.
+   >>> terminar(estado, Date.now())
+   */
+  function terminar(est, ahora) {
+    const n = Object.assign({}, est, {
+      estado: 'terminado', finMs: null, restanteMs: null,
+      pausadoDesde: null, finalizadoMs: ahora
+    });
     return { estado: n, efectos: [{ tipo: 'fanfarria' }, { tipo: 'voz', texto: 'Listo. ¡Que aproveche!' }] };
   }
 
-  function cocinaInicial(receta, ahora, velocidad) {
+  /**
+   * Crea una sesión serializable, con avance confirmado y pausa por tandas opcionales.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} receta - Receta válida con sus pasos en orden.
+   * @param {number} ahora - Instante inicial en milisegundos Unix.
+   * @param {number} velocidad - Factor positivo; uno cocina en tiempo real.
+   * @param {Object} opciones - confirmarPasos espera confirmación al vencer;
+   * pausaTrasPasoId detiene entre tandas después de ese paso; desdeIndice
+   * comienza desde un paso concreto, sin atribuir tiempos a los anteriores.
+   * @returns {Object} Estado inicial y efectos del primer paso pendiente.
+   >>> cocinaInicial(receta, Date.now(), 1, { confirmarPasos: true, desdeIndice: 0 })
+   */
+  function cocinaInicial(receta, ahora, velocidad, opciones) {
+    const opc = opciones || {};
+    const vel = Number.isFinite(velocidad) && velocidad > 0 ? velocidad : 1;
+    const desde = opc.desdeIndice == null ? 0 : opc.desdeIndice;
+    if (!Number.isInteger(desde) || desde < 0 || desde >= receta.pasos.length) {
+      throw new RangeError('El paso inicial no existe en esta receta.');
+    }
+    const pausaId = opc.pausaTrasPasoId || null;
+    if (pausaId && !receta.pasos.some((paso, i) => paso.id === pausaId && i < receta.pasos.length - 1)) {
+      throw new RangeError('La pausa por tandas necesita un paso existente y preparación pendiente.');
+    }
+    const pendiente = receta.pasos.slice(desde).reduce((total, paso) => total + duracionPaso(paso), 0);
     const est = {
-      receta, velocidad: velocidad || 1, indice: 0, estado: 'corriendo',
-      finMs: null, restanteMs: null, inicioPasoMs: ahora, ultimoTic: 11, pausadoDesde: null
+      receta, velocidad: vel, indice: desde, estado: 'corriendo',
+      finMs: null, restanteMs: null, inicioPasoMs: ahora, ultimoTic: 11, pausadoDesde: null,
+      inicioCocinaMs: ahora, finPrevistoInicialMs: ahora + pendiente * 1000 / vel,
+      finalizadoMs: null, historial: [], confirmarPasos: opc.confirmarPasos === true,
+      pausaTrasPasoId: pausaId, pausaTandaMs: null, tandaRetomadaMs: null
     };
-    return iniciarPaso(est, 0, ahora);
+    return iniciarPaso(est, desde, ahora);
   }
 
+  /**
+   * Registra el paso confirmado y abre el siguiente o la pausa acordada.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado de un paso que el usuario ha completado.
+   * @param {number} ahora - Instante real de esa confirmación.
+   * @returns {Object} Nuevo estado y efectos, sin iniciar un paso durante una tanda.
+   >>> avanzar(estado, Date.now())
+   */
   function avanzar(est, ahora) {
-    return est.indice >= est.receta.pasos.length - 1 ? terminar(est) : iniciarPaso(est, est.indice + 1, ahora);
+    const paso = est.receta.pasos[est.indice];
+    const historial = (est.historial || []).filter((registro) => registro.indice < est.indice);
+    historial.push({ indice: est.indice, id: paso.id, inicioMs: est.inicioPasoMs, finMs: ahora });
+    const completado = Object.assign({}, est, { historial });
+    if (est.indice >= est.receta.pasos.length - 1) return terminar(completado, ahora);
+    if (paso.id === est.pausaTrasPasoId) {
+      return {
+        estado: Object.assign({}, completado, {
+          indice: est.indice + 1, estado: 'entreTandas', inicioPasoMs: null,
+          finMs: null, restanteMs: null, durTotalMs: null, pausadoDesde: null,
+          pausaTandaMs: ahora, tandaRetomadaMs: null, ultimoTic: 11
+        }),
+        efectos: [{ tipo: 'callar' }, {
+          tipo: 'voz', aviso: true,
+          texto: 'Preparación guardada. Retoma cuando vuelvas.'
+        }]
+      };
+    }
+    return iniciarPaso(completado, est.indice + 1, ahora);
   }
 
+  /**
+   * Aplica una acción al reloj sin recortar los pasos pendientes.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado serializable de la sesión; permanece inmutable.
+   * @param {Object} accion - tipo identifica la acción y ahora contiene milisegundos Unix.
+   * @returns {Object} Estado resultante y efectos que se ejecutan una sola vez.
+   >>> cocinaReducir(estado, { tipo: 'HECHO', ahora: Date.now() })
+   */
   function cocinaReducir(est, accion) {
     const ahora = accion.ahora;
     const sinCambios = { estado: est, efectos: [] };
@@ -256,6 +360,15 @@
         if (st !== 'corriendo') return sinCambios;
         const restante = est.finMs - ahora;
         if (restante <= 0) {
+          if (est.confirmarPasos) {
+            return {
+              estado: Object.assign({}, est, { estado: 'esperandoConfirmacion' }),
+              efectos: [{ tipo: 'fin' }, {
+                tipo: 'voz', aviso: true,
+                texto: 'Tiempo cumplido. Comprueba el punto y pulsa Hecho para seguir, o añade un minuto.'
+              }]
+            };
+          }
           const r = avanzar(est, ahora);
           return { estado: r.estado, efectos: [{ tipo: 'fin' }].concat(r.efectos) };
         }
@@ -267,50 +380,84 @@
       }
       case 'PAUSAR':
         if (st !== 'corriendo') return sinCambios;
-        return { estado: Object.assign({}, est, { estado: 'pausado', restanteMs: est.finMs - ahora, pausadoDesde: ahora, finMs: null }), efectos: [{ tipo: 'callar' }] };
+        return { estado: Object.assign({}, est, {
+          estado: 'pausado', restanteMs: Math.max(0, est.finMs - ahora),
+          pausadoDesde: ahora, finMs: null
+        }), efectos: [{ tipo: 'callar' }] };
       case 'REANUDAR':
         if (st !== 'pausado') return sinCambios;
-        return { estado: Object.assign({}, est, { estado: 'corriendo', finMs: ahora + est.restanteMs, restanteMs: null, pausadoDesde: null }), efectos: [] };
+        return { estado: Object.assign({}, est, {
+          estado: 'corriendo', finMs: ahora + est.restanteMs, restanteMs: null, pausadoDesde: null
+        }), efectos: [] };
+      case 'RETOMAR_TANDA':
+        if (st !== 'entreTandas') return sinCambios;
+        return iniciarPaso(Object.assign({}, est, { tandaRetomadaMs: ahora }), est.indice, ahora);
       case 'SIGUIENTE':
       case 'HECHO':
-        if (st === 'terminado') return sinCambios;
+        if (st === 'terminado' || st === 'entreTandas') return sinCambios;
         return avanzar(est, ahora);
       case 'ANTERIOR':
-        if (st === 'terminado') return sinCambios;
+        if (st === 'terminado' || st === 'entreTandas') return sinCambios;
         return iniciarPaso(est, Math.max(0, est.indice - 1), ahora);
       case 'REINICIAR_PASO':
+        if (st === 'entreTandas') return sinCambios;
         return iniciarPaso(est, est.indice, ahora);
       case 'MAS_TIEMPO': {
         const extra = 60000 / est.velocidad;
-        if (st === 'corriendo') {
-          const finMs = est.finMs + extra;
-          return { estado: Object.assign({}, est, { finMs, durTotalMs: est.durTotalMs + extra, ultimoTic: (finMs - ahora) > 10000 ? 11 : est.ultimoTic }), efectos: [] };
+        if (st === 'corriendo' || st === 'esperandoConfirmacion') {
+          const finMs = Math.max(ahora, est.finMs) + extra;
+          return { estado: Object.assign({}, est, {
+            estado: 'corriendo', finMs, durTotalMs: est.durTotalMs + extra,
+            ultimoTic: (finMs - ahora) > 10000 ? 11 : est.ultimoTic
+          }), efectos: [] };
         }
         if (st === 'pausado') {
           const restanteMs = est.restanteMs + extra;
-          return { estado: Object.assign({}, est, { restanteMs, durTotalMs: est.durTotalMs + extra, ultimoTic: restanteMs > 10000 ? 11 : est.ultimoTic }), efectos: [] };
+          return { estado: Object.assign({}, est, {
+            restanteMs, durTotalMs: est.durTotalMs + extra, ultimoTic: restanteMs > 10000 ? 11 : est.ultimoTic
+          }), efectos: [] };
         }
         return sinCambios;
       }
       case 'REPETIR_VOZ':
         if (st === 'terminado') return sinCambios;
+        if (st === 'entreTandas') {
+          return { estado: est, efectos: [{ tipo: 'voz', aviso: true,
+            texto: 'La preparación está entre tandas. Pulsa Retomar cuando vayas a continuar.' }] };
+        }
         return { estado: est, efectos: [{ tipo: 'voz', texto: textoVoz(est, est.indice) }] };
       default:
         return sinCambios;
     }
   }
 
-  // Milisegundos reales que faltan del paso actual (manual: estimación - transcurrido).
+  /**
+   * Estima lo pendiente del paso actual sin descontar una pausa entre tandas.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado de la sesión.
+   * @param {number} ahora - Instante de la consulta en milisegundos Unix.
+   * @returns {number} Milisegundos pendientes; cero si espera confirmación.
+   >>> cocinaRestanteMs(estado, Date.now())
+   */
   function cocinaRestanteMs(est, ahora) {
     const paso = est.receta.pasos[est.indice];
     if (est.estado === 'corriendo') return Math.max(0, est.finMs - ahora);
     if (est.estado === 'pausado') return Math.max(0, est.restanteMs);
+    if (est.estado === 'entreTandas') return duracionPaso(paso) * 1000 / est.velocidad;
     if (est.estado === 'esperandoManual') {
-      return Math.max(0, paso.duracionEstimadaSeg * 1000 / est.velocidad - (ahora - est.inicioPasoMs));
+      return Math.max(0, paso.duracionEstimadaSeg * 1000 / est.velocidad - Math.max(0, ahora - est.inicioPasoMs));
     }
     return 0;
   }
 
+  /**
+   * Calcula el progreso de elaboración, excluyendo el tiempo fuera de cocina.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado de la sesión.
+   * @param {number} ahora - Instante en milisegundos Unix.
+   * @returns {number} Fracción completada, entre cero y uno.
+   >>> cocinaProgreso(estado, Date.now())
+   */
   function cocinaProgreso(est, ahora) {
     if (est.estado === 'terminado') return 1;
     const pasos = est.receta.pasos;
@@ -319,25 +466,72 @@
     for (let i = 0; i < est.indice; i++) previo += duracionPaso(pasos[i]);
     const dur = duracionPaso(pasos[est.indice]);
     const restanteVirt = cocinaRestanteMs(est, ahora) * est.velocidad / 1000;
-    let trans;
-    if (est.estado === 'esperandoManual') trans = (ahora - est.inicioPasoMs) * est.velocidad / 1000;
-    else trans = dur - restanteVirt;
-    trans = Math.min(dur, Math.max(0, trans));
+    const trans = Math.min(dur, Math.max(0, dur - restanteVirt));
     return Math.min(1, (previo + trans) / total);
   }
 
+  /**
+   * Obtiene la hora de comer manteniendo completos los pasos posteriores.
+   * En pausa indica la hora estimada si se continúa ahora.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Estado actual, incluso restaurado desde JSON.
+   * @param {number} ahora - Instante actual en milisegundos Unix.
+   * @returns {Date} Hora estimada o finalización real estable.
+   >>> cocinaEta(estado, Date.now())
+   */
   function cocinaEta(est, ahora) {
-    if (est.estado === 'terminado') return new Date(ahora);
+    if (est.estado === 'terminado') return new Date(est.finalizadoMs == null ? ahora : est.finalizadoMs);
     const pasos = est.receta.pasos;
     let ms = cocinaRestanteMs(est, ahora);
     for (let i = est.indice + 1; i < pasos.length; i++) ms += duracionPaso(pasos[i]) * 1000 / est.velocidad;
     return new Date(ahora + ms);
   }
 
+  /**
+   * Recalcula la línea temporal con horas reales y duraciones futuras completas.
+   * Los pasos saltados tienen fechas nulas; ninguna hora pasada se inventa.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {Object} est - Sesión con historial numérico serializable.
+   * @param {number} ahora - Instante en milisegundos Unix.
+   * @returns {Object} inicio, fin, pasos, desfaseMs y condicional (si se retoma ahora).
+   >>> cocinaHorario(estado, Date.now()).pasos[estado.indice].fin
+   */
+  function cocinaHorario(est, ahora) {
+    const historial = est.historial || [];
+    const entreTandas = est.estado === 'entreTandas';
+    const terminado = est.estado === 'terminado';
+    let cursor = ahora + cocinaRestanteMs(est, ahora);
+    const pasos = est.receta.pasos.map((paso, i) => {
+      if (i < est.indice || terminado) {
+        const registro = historial.find((dato) => dato.indice === i && dato.id === paso.id);
+        return registro
+          ? { inicio: new Date(registro.inicioMs), fin: new Date(registro.finMs), real: true, actual: false, omitido: false }
+          : { inicio: null, fin: null, real: false, actual: false, omitido: true };
+      }
+      if (i === est.indice) {
+        return {
+          inicio: new Date(entreTandas ? ahora : est.inicioPasoMs), fin: new Date(cursor),
+          real: false, actual: !entreTandas, omitido: false
+        };
+      }
+      const inicio = new Date(cursor);
+      cursor += duracionPaso(paso) * 1000 / est.velocidad;
+      return { inicio, fin: new Date(cursor), real: false, actual: false, omitido: false };
+    });
+    const fin = cocinaEta(est, ahora);
+    const inicio = est.inicioCocinaMs == null ? est.inicioPasoMs : est.inicioCocinaMs;
+    return {
+      inicio: new Date(inicio), fin, pasos,
+      desfaseMs: est.finPrevistoInicialMs == null ? 0 : fin.getTime() - est.finPrevistoInicialMs,
+      condicional: entreTandas || est.estado === 'pausado'
+    };
+  }
+
   const api = { ORDEN_SECCIONES, redondear, escalarValor, formatearNumero, formatearCantidad, escalarIngrediente,
     agruparPorSeccion, duracionPaso, duracionTotal, calcularHorario, formatoHora, formatoDuracion,
     formatoDuracionVoz, formatoReloj, aLatin1, validarReceta, cocinaInicial, cocinaReducir,
-    cocinaProgreso, cocinaEta, cocinaRestanteMs };
+    cocinaProgreso, cocinaEta, cocinaRestanteMs, cocinaHorario };
   raiz.Nucleo = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
