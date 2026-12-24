@@ -2,22 +2,84 @@ name: Probar y desplegar Socarrat
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: socarrat-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - name: Publicar en Cloudflare
-        run: npx --yes wrangler@4.158.0 deploy
+
+      - name: Publicar la versión de main en Cloudflare
+        id: despliegue
+        if: github.repository == 'seachad/Cocina' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Falta CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID en los secretos de Actions."
+            exit 1
+          fi
+          # Impedir que un reintento de un commit antiguo sobrescriba producción.
+          head=$(git ls-remote --exit-code https://github.com/seachad/Cocina.git refs/heads/main | cut -f1)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::Este commit ya no es el último de main. Publica el más reciente."
+            exit 1
+          fi
+          # El dominio ya está configurado. No modificar rutas ni DNS.
+          tag="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          ./node_modules/.bin/wrangler versions upload --name socarrat --keep-vars \
+            --tag "$tag" --message "Socarrat $GITHUB_SHA"
+          ./node_modules/.bin/wrangler versions deploy --name socarrat --yes \
+            --version-tag "$tag@100%" --message "Socarrat $GITHUB_SHA"
+
+      - name: Verificar la portada y los scripts en el dominio público
+        if: steps.despliegue.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in {1..10}; do
+            correcto=true
+            for archivo in public/index.html public/*.js; do
+              ruta=${archivo#public/}
+              if [[ "$ruta" == index.html ]]; then ruta=""; fi
+              if ! curl -fsS --compressed --max-time 10 -o "$RUNNER_TEMP/socarrat-publicado" \
+                "https://socarrat.games.pecomac.com/$ruta?deploy=$GITHUB_SHA&intento=$intento" ||
+                ! cmp -s "$archivo" "$RUNNER_TEMP/socarrat-publicado"; then
+                echo "Pendiente de verificar $archivo (intento $intento)."
+                correcto=false
+                break
+              fi
+            done
+            if [[ "$correcto" == true ]]; then
+              echo "Portada y scripts verificados para $GITHUB_SHA."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::El dominio de Socarrat no sirve todos los archivos esperados."
+          exit 1
