@@ -36,15 +36,54 @@ function errorLeve(a,b){
  if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
  return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
 }
+const enlacesConsulta=new Set(['de','del','la','las','el','los','al','con','y','un','una','unos','unas']);
+const inicioConsulta=new Set([
+ 'quiero','quisiera','saber','busco','buscar','estoy','buscando','receta','recetas','para',
+ 'como','se','puedo','pueden','hacer','hago','hace','hacen','preparar','preparo','prepara',
+ 'preparan','cocinar','cocino','cocinan'
+]);
+/**
+ * Descarta las fórmulas iniciales de una pregunta y conserva los términos del plato.
+ * @param {string} consulta - Texto escrito en el buscador.
+ * @returns {string[]} Palabras normalizadas que debe contener la receta.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> consultaPalabras('¿Cómo se cocinan los redondos de Angus?')
+ */
 function consultaPalabras(consulta){
- const texto=normalizar(consulta).replace(/^(?:(?:quiero|quisiera|busco|buscar|recetas?|para|hacer|preparar|cocinar)(?:\s+|$))+/,'');
- return palabras(texto).filter(p=>!['de','del','la','las','el','los','al','con','y'].includes(p));
+ const resultado=[];
+ let pregunta=false;
+ for(const p of palabras(consulta)){
+  if(enlacesConsulta.has(p))continue;
+  if(!resultado.length){
+   if(p==='como')pregunta=true;
+   // «Cocina casera» también es una etiqueta del catálogo.
+   if(inicioConsulta.has(p)||(pregunta&&p==='cocina'))continue;
+  }
+  resultado.push(p);
+ }
+ return resultado;
 }
 const indices=new WeakMap();
+/**
+ * Separa el vocabulario de cocina de las etiquetas para corregir solo erratas culinarias.
+ * @param {object} r - Receta con título, ingredientes, subtítulo y categorías.
+ * @returns {object} Índice completo y formas de títulos e ingredientes para erratas.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> indiceReceta(RECETAS[0])
+ */
 function indiceReceta(r){
  if(!indices.has(r)){
-  const texto=[r.nombre,r.subtitulo,...r.ingredientes.map(i=>i.nombre),...Object.keys(categorias).flatMap(k=>valores(r,k))].join(' ');
-  indices.set(r,new Set(palabras(texto).flatMap(p=>[...terminos(p)])));
+  const cocina=[r.nombre];
+  for(const ingrediente of r.ingredientes)cocina.push(ingrediente.nombre);
+  const etiquetas=[r.subtitulo];
+  for(const k of Object.keys(categorias))etiquetas.push(...valores(r,k));
+  const completo=new Set(),corregibles=new Set();
+  for(const p of palabras(cocina.join(' '))){
+   for(const t of terminos(p))completo.add(t);
+   for(const f of formas(p))if(f.length>=6)corregibles.add(f);
+  }
+  for(const p of palabras(etiquetas.join(' ')))for(const t of terminos(p))completo.add(t);
+  indices.set(r,{completo,corregibles});
  }
  return indices.get(r);
 }
@@ -54,13 +93,48 @@ let vocabulario;
 function palabraConocida(p){
  if(!vocabulario){
   const recetas=typeof module==='object'&&module.exports?require('./recetas.js'):root.RECETAS;
-  vocabulario=new Set((recetas||[]).flatMap(r=>[...indiceReceta(r)]));
+  vocabulario=new Set((recetas||[]).flatMap(r=>[...indiceReceta(r).completo]));
  }
  return [...terminos(p)].some(t=>vocabulario.has(t));
 }
+/**
+ * Comprueba las etiquetas y exige todos los términos de la búsqueda.
+ * @param {object} r - Receta que se evalúa.
+ * @param {object} filtros - Valores elegidos por categoría.
+ * @param {string} consulta - Pregunta o palabras del buscador.
+ * @returns {boolean} Si se cumplen tanto el texto como los filtros.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> coincide(RECETAS[0],{},'arroz con bogavante')
+ */
 function coincide(r,filtros={},consulta=''){
- const indice=indiceReceta(r);
- return consultaPalabras(consulta).every(p=>[...terminos(p)].some(f=>indice.has(f))||!palabraConocida(p)&&[...formas(p)].some(f=>[...indice].some(t=>!t.startsWith('sinonimo:')&&errorLeve(f,t)))) && Object.keys(categorias).every(k=>!filtros[k]?.length||filtros[k].some(v=>valores(r,k).includes(v)));
+ for(const k of Object.keys(categorias)){
+  if(filtros[k]?.length&&!filtros[k].some(v=>valores(r,k).includes(v)))return false;
+ }
+ const {completo,corregibles}=indiceReceta(r);
+ for(const p of consultaPalabras(consulta)){
+  if([...terminos(p)].some(t=>completo.has(t)))continue;
+  // «Costillas» no es «Castilla» y «fritos» no es la etiqueta «Frutos secos».
+  if(palabraConocida(p)||![...formas(p)].some(f=>[...corregibles].some(t=>errorLeve(f,t))))return false;
+ }
+ return true;
+}
+/**
+ * Explica una búsqueda vacía sin quitar los filtros elegidos por el usuario.
+ * @param {object[]} recetas - Catálogo completo antes de filtrar.
+ * @param {object} filtros - Etiquetas activas por categoría.
+ * @param {string} consulta - Texto original del buscador.
+ * @returns {string} Motivo y acción sugerida cuando no hay resultados.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> sinResultados(RECETAS,{dieta:['Vegano']},'redondo de Angus')
+ */
+function sinResultados(recetas,filtros,consulta){
+ if(Object.values(filtros).flat().length){
+  if(!consultaPalabras(consulta).length)return 'Ninguna receta combina esas etiquetas. Revisa los filtros en «Encuentra tu receta».';
+  for(const receta of recetas){
+   if(coincide(receta,{},consulta))return 'Hay coincidencias en el catálogo, pero los filtros las ocultan. Revisa las etiquetas en «Encuentra tu receta».';
+  }
+ }
+ return 'Ninguna receta del catálogo coincide con «'+consulta.trim()+'». Prueba con el nombre del plato o su ingrediente principal.';
 }
 function frase(filtros={},consulta=''){
  const partes=[];
@@ -81,5 +155,5 @@ function menu(recetas,filtros={},azar=Math.random){
  }
  return {platos:faltan.length?[]:platos,faltan,kcal:faltan.length?0:platos.reduce((s,r)=>s+r.kcalPorRacion,0),minutos:faltan.length?0:Math.ceil(platos.reduce((s,r)=>s+N.duracionTotal(r),0)/60)};
 }
-const api={categorias,normalizar,tiempo,valores,coincide,frase,menu};root.Catalogo=api;if(typeof module==='object'&&module.exports)module.exports=api;
+const api={categorias,normalizar,tiempo,valores,coincide,sinResultados,frase,menu};root.Catalogo=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

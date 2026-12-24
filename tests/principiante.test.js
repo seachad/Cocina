@@ -76,3 +76,28 @@ test('la ayuda explica los términos del paso concreto con palabras llanas',()=>
  assert.ok(P.terminosPaso(r.pasos[1],dorado.acciones).some(t=>t.id==='dorar'));
  assert.equal(P.terminosPaso({titulo:'Sirve',texto:'Reparte en platos.'}).some(t=>t.id==='sazonar'),false);
 });
+
+/**
+ * Verifica el escalado del asado y que el reloj espere la medición de cada pieza.
+ * Sin parámetros. Simula el paso de comprobación y el reposo del redondo.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> node --test tests/principiante.test.js
+ */
+test('el redondo de Angus espera confirmación del termómetro antes del reposo',()=>{
+ const r=R.find(r=>r.id==='redondo-de-angus-al-horno');
+ assert.match(P.detalle(r,r.pasos[0],2).acciones,/500 g de redondo/);
+ assert.match(P.detalle(r,r.pasos[2],8).acciones,/500 ml de caldo/);
+ let estado=N.cocinaInicial(r,0,1).estado;
+ for(let i=0;i<4;i++)estado=N.cocinaReducir(estado,{tipo:'SIGUIENTE',ahora:0}).estado;
+ const paso=r.pasos[estado.indice];
+ assert.equal(paso.id,'punto');
+ assert.equal(estado.estado,'esperandoManual');
+ assert.match(paso.texto,/63 °C/);
+ assert.match(P.detalle(r,paso,4).fuego,/180 °C/);
+ assert.match(P.narracion(r,paso,4),/cada pieza por separado.*63 °C/);
+ estado=N.cocinaReducir(estado,{tipo:'TICK',ahora:3600000}).estado;
+ assert.equal(r.pasos[estado.indice].id,'punto');
+ estado=N.cocinaReducir(estado,{tipo:'HECHO',ahora:3600000}).estado;
+ assert.match(r.pasos[estado.indice].titulo,/reposar/);
+ assert.equal(estado.finMs,3600000+10*60*1000);
+});

@@ -102,3 +102,9 @@ Se eliminan bromas, ganchos, metáforas graciosillas y coletillas repetidas en t
 Ejecutar `npm run check`, `npm test` y `npm run build`. La construcción copia únicamente activos públicos; los módulos nuevos se incluyen tanto en el sitio estático como en la validación. Las pruebas cubren relojes vencidos, retrasos, confirmación única, conservación de tiempos pendientes, recarga y pausas entre tandas, además de planes de recetas y maridajes.
 
 La acción existente de Cloudflare requiere `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` configurados en el repositorio. La publicación de GitHub Pages es independiente: su resultado no demuestra que el dominio de Cloudflare se haya actualizado.
+
+## Versión 1.3.1 · 24/12/2026
+
+El catálogo llega a 130 recetas con el redondo de Angus al horno en salsa de cebolla y zanahoria. La receta está pensada para piezas enteras de vacuno sin rellenar. El modo cocina espera la confirmación de la temperatura de cada pieza antes del reposo de 10 minutos. Se aplica el criterio de [USDA FSIS para asados de vacuno](https://ask.fsis.usda.gov/article/To-what-temperature-should-I-cook-beef) de alcanzar 63 °C en el centro y dejar reposar al menos 3 minutos.
+
+El buscador admite preguntas como «¿Cómo se cocinan los redondos de Angus?». Conserva los filtros y los términos del plato. Corrige erratas en títulos e ingredientes y mantiene la búsqueda exacta de etiquetas, evitando que «costillas» se confunda con «Castilla». Si no hay resultados, indica si los filtros ocultan coincidencias o si el texto tampoco coincide con el catálogo completo.

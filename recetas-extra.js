@@ -135,6 +135,30 @@ function leer(texto) { return texto.trim().split('\n').filter(Boolean).map(linea
  }); }
 const recetas = leer(datos);
 
+// El asado necesita una comprobación manual antes de arrancar el reposo.
+const [redondo] = leer([
+ 'Redondo de Angus al horno|Carne|Principal|Carnívoro|España|Cocina casera|Domingo,Navidad|Moderado|0',
+ '1000g redondo de ternera Angus;200g cebolla;150g zanahoria;2diente ajo;25ml aceite de oliva;250ml caldo vegetal',
+ [
+  '10:Prepara la carne y las verduras:Precalienta el horno a 180 °C con calor arriba y abajo. Pela y corta la cebolla y la zanahoria en rodajas finas. Pica el ajo. Seca el redondo con papel de cocina y añade un poco de sal.',
+  '7:Dora el redondo:Calienta el aceite en una sartén a fuego medio-alto. Gira la carne con pinzas hasta dorarla por todos los lados y pásala a una fuente de horno.',
+  '8:Prepara la salsa:En la misma sartén, ablanda la cebolla y la zanahoria a fuego medio. Añade el ajo en el último minuto. Vierte el caldo, raspa el fondo tostado y reparte la mezcla alrededor del redondo.',
+  '30:Asa y empieza a medir:Hornea a 180 °C a media altura. Para una pieza de 1 kg, empieza a medir el centro a los 30 minutos. Si son piezas pequeñas, revisa antes. El tiempo depende del grosor de cada pieza.',
+  '10:Deja reposar y tritura la salsa:Deja reposar la carne 10 minutos en una tabla limpia, cubierta sin apretar. Mientras tanto, pasa las verduras y el jugo a un cazo, lleva a hervor y cocina hasta que la zanahoria esté tierna. Aparta del fuego, tritura y ajusta la sal.'
+ ].join('~')
+].join('|'));
+redondo.subtitulo='Asado de vacuno en salsa de cebolla y zanahoria. Sirve la carne en lonchas finas con su jugo.';
+redondo.antesDeEmpezar=[
+ 'Usa redondo de vacuno en pieza entera, sin rellenar. Necesitas un termómetro de cocina, una sartén, una fuente de horno y una batidora de mano.',
+ 'Si haces varios redondos, deja espacio entre ellos y mide cada uno por separado. Retira cada pieza cuando alcance 63 °C en el centro.'
+];
+redondo.avisoMuchos={desde:7,texto:'Si usas dos fuentes, comprueba cada pieza por separado. El tiempo de horno depende del grosor, no de la suma de los pesos.'};
+const puntoRedondo='Introduce el termómetro por un lateral hasta el centro de la parte más gruesa de cada redondo. Si marca menos de 63 °C, sigue horneando a 180 °C y revisa cada 5 minutos. Retira cada pieza al alcanzar al menos 63 °C. Pulsa «Hecho» cuando todas estén listas.';
+redondo.pasos.splice(4,0,{id:'punto',fase:'ejecucion',titulo:'Comprueba el centro de cada pieza',duracionSeg:null,duracionEstimadaSeg:900,texto:puntoRedondo,voz:puntoRedondo});
+const servirRedondo='Retira el hilo si lo hay. Corta lonchas finas en sentido perpendicular a las fibras de la carne y sírvelas con la salsa caliente.';
+Object.assign(redondo.pasos.at(-1),{titulo:'Corta y sirve',duracionEstimadaSeg:180,texto:servirRedondo,voz:servirRedondo});
+recetas.push(redondo);
+
 // Valores genéricos orientativos en kcal/100 g; no representan marcas concretas.
 const energia = {
  'carrilleras de cerdo limpias':180,'aceite de oliva':884,'aceitunas':145,'agua':0,'aguacate':160,'ajo':149,'albahaca':23,
@@ -157,7 +181,7 @@ const energia = {
  'perejil':36,'piel de limón':47,'pimentón':282,'pimiento':26,'pimiento asado':31,'pimiento rojo':31,
  'pimiento verde':20,'piña limpia':50,'plátano pelado':89,'pollo deshuesado':150,'puerro':61,
  'queso curado vegetariano':400,'queso feta':265,'quinoa':368,'remolacha cocida':44,'repollo':25,
- 'romero':131,'salmón':208,'salsa de soja':53,'sardinas limpias':185,'semillas de chía':486,'sepia limpia':79,
+ 'redondo de ternera Angus':130,'romero':131,'salmón':208,'salsa de soja':53,'sardinas limpias':185,'semillas de chía':486,'sepia limpia':79,
  'setas':25,'solomillo de cerdo':143,'tahini':595,'ternera para guisar':170,'tofu firme':120,'tofu sedoso':55,
  'tomate':18,'tomate triturado':29,'tortillas de maíz':218,'tortillas de trigo':310,'uvas':69,'vinagre':21,
  'yogur natural':61,'yogur natural sin azúcar':61,'zanahoria':41,'zumo de lima':25,'zumo de limón':22,'zumo de naranja':45

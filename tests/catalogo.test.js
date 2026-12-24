@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const R=require('../recetas.js'),N=require('../nucleo.js'),C=require('../catalogo.js');
-test('129 recetas únicas con clasificación y calorías completas',()=>{
- assert.equal(R.length,129);assert.equal(new Set(R.map(r=>r.id)).size,129);
+test('130 recetas únicas con clasificación y calorías completas',()=>{
+ assert.equal(R.length,130);assert.equal(new Set(R.map(r=>r.id)).size,R.length);
  for(const r of R){
   assert.deepEqual(N.validarReceta(r),[],r.id);
   for(const k of Object.keys(C.categorias))assert.ok(C.valores(r,k).every(v=>typeof v==='string'&&v.length),r.id+': '+k);
@@ -22,7 +22,7 @@ test('filtros OR dentro de categoría y AND entre categorías, sin tildes',()=>{
  assert.deepEqual(R.filter(r=>C.coincide(r,filtros)).map(r=>r.nombre).sort(),['Bacalao con pimientos','Botillo con repollo','Trucha al horno con pimientos'].sort());
  assert.ok(R.filter(r=>C.coincide(r,{},'JUDIA')).length>0);
  assert.equal(R.filter(r=>C.coincide(r,{dieta:['Vegano'],principal:['Carne']})).length,0);
- assert.equal(R.filter(r=>C.coincide(r,{})).length,129);
+ assert.equal(R.filter(r=>C.coincide(r,{})).length,R.length);
 });
 test('frase explica todas las selecciones y el texto',()=>{
  const frase=C.frase({principal:['Pescado','Carne'],salud:['Equilibrado'],eventos:['Navidad']},'limón');
@@ -117,4 +117,55 @@ test('búsqueda tolera erratas y frases sin alterar ingredientes conocidos ni fi
  assert.deepEqual(buscar('lubnia al horno'),buscar('lubina al horno'));
  assert.deepEqual(buscar('xyzabcdef'),[]);
  assert.deepEqual(buscar('para hacer'),buscar(''));
+});
+
+/**
+ * Comprueba que las preguntas conservan el corte, la preparación y los filtros.
+ * Sin parámetros. Usa el catálogo completo.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> node --test tests/catalogo.test.js
+ */
+test('preguntas de cocina, cortes concretos y filtros de catálogo',()=>{
+ for(const [consulta,id] of [
+  ['redondos de angus','redondo-de-angus-al-horno'],
+  ['como se cocinan redondos de angus','redondo-de-angus-al-horno'],
+  ['  ¿Cómo se cocina un redondo de ternera?','redondo-de-angus-al-horno'],
+  ['Estoy buscando cómo se cocinan los redondos de Angus','redondo-de-angus-al-horno'],
+  ['¿Cómo puedo preparar el redondo de Angus al horno?','redondo-de-angus-al-horno'],
+  ['ANGUS','redondo-de-angus-al-horno'],
+  ['¿Cómo se hacen las carrilleras de cerdo?','carrilleras-de-cerdo-guisadas'],
+  ['Quiero saber cómo cocinar una lubina al horno','lubina-al-horno'],
+  ['receta de redondo de cerdo',null],
+  ['cómo cocinar solomillo de Angus',null],
+  ['redondo de angus a la plancha',null],
+  ['costillas',null],
+  ['huevos fritos',null],
+  ['redondos de angus sin cebolla',null]
+ ]){
+  const encontrados=[];
+  for(const r of R)if(C.coincide(r,{},consulta))encontrados.push(r.id);
+  assert.deepEqual(encontrados,id?[id]:[],consulta);
+ }
+ const redondo=R.find(r=>r.id==='redondo-de-angus-al-horno');
+ assert.equal(C.coincide(redondo,{dieta:['Vegano']},'cómo se cocinan redondos de Angus'),false);
+ assert.equal(C.coincide(redondo,{principal:['Carne']},'redondos de Angus'),true);
+ assert.equal(C.coincide(redondo,{},'cocina casera'),true);
+ assert.equal(C.coincide(redondo,{},'cocina italiana'),false);
+ assert.ok(C.coincide(R.find(r=>r.id==='cordero-al-horno'),{},'Castilla y León'));
+ assert.ok(C.coincide(R.find(r=>r.id==='ajoblanco'),{},'frutos secos'));
+});
+
+/**
+ * Distingue los filtros incompatibles de una consulta sin coincidencias.
+ * Sin parámetros. Comprueba los avisos con y sin texto.
+ * Generado por ChatGPT. Owner: Seachad - (FGV).
+>>> node --test tests/catalogo.test.js
+ */
+test('el mensaje de búsqueda vacía explica si la receta está oculta por filtros',()=>{
+ const filtros={dieta:['Vegano']};
+ assert.match(C.sinResultados(R,filtros,'¿Cómo se cocina un redondo de Angus?'),/filtros las ocultan/);
+ assert.match(C.sinResultados(R,filtros,'solomillo de Angus'),/Ninguna receta del catálogo/);
+ assert.match(C.sinResultados(R,{dieta:[]},'solomillo de Angus'),/«solomillo de Angus»/);
+ assert.match(C.sinResultados(R,{...filtros,principal:['Carne']},''),/combina esas etiquetas/);
+ assert.deepEqual(filtros,{dieta:['Vegano']});
 });
