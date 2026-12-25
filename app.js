@@ -176,7 +176,7 @@
       '<details class="filtros" aria-label="Filtrar por etiquetas"><summary>Encuentra tu receta</summary><p>Activa o desactiva etiquetas. En cada grupo se combinan con «o»; entre grupos, con «y».</p><div class="facetas">'+facetas+'</div><div id="filtros-activos" class="chips"></div><button id="limpiar-filtros" class="btn btn-sec" type="button">Limpiar búsqueda</button><p id="frase-busqueda" class="frase-busqueda" role="status" aria-live="polite"></p></details>'+
       '<details class="menu-panel"><summary>Construye tu menú</summary><p>Entrante + plato principal + postre para una persona. Usa los filtros de país, región, ocasión, dificultad, tiempo y salud. El texto, ingrediente y tipo de plato solo filtran el catálogo.</p><p>Vegano excluye productos animales; vegetariano admite también recetas veganas; pescetariano admite ambas. Carnívoro elige un principal con carne y permite entrantes y postres sin carne. El tiempo seleccionado se aplica a cada plato.</p><button id="generar-menu" class="btn" type="button">Generar menú</button><div id="menu-resultado" aria-live="polite"></div></details>'+
       '<details class="nota-nutricion"><summary>Cómo leer salud y calorías</summary><p>Calorías aproximadas por ración de la receta base, incluidos aceite y acompañamientos indicados. Las recetas añadidas suman cantidades comestibles con valores energéticos genéricos y redondean a 10 kcal; las 8 originales conservan una estimación editorial. Pueden variar según marca, parte comestible y preparación. Cambiar comensales mantiene aproximadamente las kcal por persona.</p><p>Clasificación editorial, no una puntuación clínica: equilibrado prioriza vegetales, legumbres, fruta o pescado y poco azúcar añadido; moderado recoge platos más densos o con mayor proporción de harinas refinadas o grasas; ocasional identifica dulces ricos en azúcar o platos con carnes procesadas o grasas abundantes. No se deduce la salud solo de las calorías.</p><p>Criterios inspirados en las <a href="https://www.aesan.gob.es/es/nutricion/recomendaciones-dieteticas" target="_blank" rel="noopener">recomendaciones generales de AESAN</a>; AESAN no ha evaluado estas recetas. Carnívoro significa «contiene carne», no dieta exclusivamente animal. País y región indican tradición o inspiración; las ocasiones son sugerencias.</p></details>'+
-      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">SOCARRAT · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.3.1<br>Última actualización: <time datetime="2026-12-24">24/12/2026</time></footer></div>';
+      '<p id="resultados-recetas"></p><div id="lista-recetas" class="rejilla"></div><p id="sin-resultados" class="sin-resultados" hidden>No hay coincidencias. Desactiva alguna etiqueta o cambia el texto.</p><button id="ver-mas" class="btn btn-sec" type="button">Mostrar más recetas</button><footer class="pie">SOCARRAT · '+RECETAS.length+' recetas<br>Propietario: Fernando Garcia Varela · Versión 1.3.2<br>Última actualización: <time datetime="2026-12-25">25/12/2026</time></footer></div>';
     $('app').onclick=manejarEtiqueta;
     $('buscar-receta').addEventListener('input',()=>{consulta=$('buscar-receta').value;limite=18;actualizarCatalogo();});
     $('limpiar-filtros').addEventListener('click',()=>{Object.keys(seleccion).forEach(k=>delete seleccion[k]);consulta='';$('buscar-receta').value='';limite=18;actualizarCatalogo();});
@@ -313,7 +313,7 @@
         '</header>' +
         '<section id="sesion-guardada" class="panel sesion-guardada" hidden><h2>Tu cocina está guardada</h2><p id="sesion-resumen"></p><div class="acciones"><button id="retomar-guardada" class="btn" type="button">Continuar cocina</button><button id="descartar-guardada" class="btn btn-sec" type="button">Empezar de nuevo</button></div><p id="sesion-nota" class="nota">El progreso se guarda en este navegador.</p></section>' +
         planTandasHTML(E.base) +
-        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Para tontos»</label><p>Activa esta opción para escuchar también las explicaciones de cada paso.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p><a class="btn btn-sec" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a></div></section>' +
+        '<section class="panel selector-principiante" aria-label="Nivel de ayuda"><label for="modo-principiante"><input id="modo-principiante" type="checkbox" '+(E.principiante?'checked':'')+'> <strong>Lectura detallada</strong> · Leer las explicaciones «Para tontos»</label><p>Activa esta opción para escuchar también las explicaciones de cada paso.</p>'+guiaPrincipiante()+'<div class="ajustes-voz"><label for="voz-espanola">Voz en español</label><select id="voz-espanola"></select><button id="probar-voz" type="button" class="btn btn-sec">Cuéntamelo · probar voz</button><button type="button" class="btn btn-sec" data-reintentar-voz>Probar voz alternativa</button><button type="button" class="btn btn-sec" data-parar-voz>Parar voz</button><p id="estado-voz" role="status"></p><a class="btn btn-sec" href="ayuda-voz.html" target="_blank" rel="noopener">¿No se oye? · iPhone y Windows</a></div></section>' +
         '<div class="receta-cols">' +
           '<section class="panel comensales p-com" aria-label="Comensales">' +
             '<span class="etiqueta">¿Para cuántos?</span>' +
@@ -346,7 +346,7 @@
     $('modo-principiante').addEventListener('change', (ev) => { E.principiante=ev.target.checked; LS.set('socarrat:principiante',E.principiante); document.documentElement.classList.toggle('modo-principiante',E.principiante); });
     prepararVoces();
     $('voz-espanola').addEventListener('change',ev=>{LS.set('socarrat:voz',ev.target.value);lector.seleccionar(ev.target.value);});
-    $('probar-voz').addEventListener('click',()=>lector.decir('Hola. Vamos a cocinar paso a paso. Pon el fuego al cinco y añade una cucharada de aceite.'));
+    $('probar-voz').addEventListener('click',()=>{activarVoz();lector.decir('Hola. Vamos a cocinar paso a paso. Pon el fuego al cinco y añade una cucharada de aceite.');});
     $('menos').addEventListener('click', () => cambiarComensales(-1));
     $('mas').addEventListener('click', () => cambiarComensales(1));
     $('modo-ahora').addEventListener('click', () => setModo('ahora'));
@@ -377,7 +377,14 @@
 
   document.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-cuenta-receta],[data-cuenta-paso],[data-cuenta-detalle],[data-desde-paso],[data-parar-voz],[data-cuenta-especia],[data-reintentar-voz]');if(!b)return;
-    if(b.hasAttribute('data-reintentar-voz')){lector.reintentar();return;}
+    if(b.hasAttribute('data-reintentar-voz')){
+      activarVoz();
+      lector.seleccionar(window.VozEspanola.SISTEMA);
+      LS.set('socarrat:voz',window.VozEspanola.SISTEMA);
+      prepararVoces();
+      lector.reintentar();
+      return;
+    }
     if(b.hasAttribute('data-parar-voz')){lector.callar();$('lectura-estado').textContent='';for(const id of ['estado-voz','ck-estado-voz'])if($(id))$(id).textContent='Lectura parada.';return;}
     if(b.hasAttribute('data-desde-paso')){comenzar(Number(b.dataset.desdePaso));return;}
     let texto='';
@@ -386,7 +393,7 @@
       texto=base.nombre+'. '+TonoSocarrat.llano(base.subtitulo)+' Tiempo estimado: '+Nucleo.formatoDuracionVoz(Nucleo.duracionTotal(base))+'.';
     }else if(b.hasAttribute('data-cuenta-especia'))texto=b.closest('.ficha-especia').textContent.replace(/🔊 Cuéntamelo/g,'').replace(/Ver detalle · por qué combina/g,'Por qué combina: ');
     else {const k=Number(b.dataset.cuentaPaso??b.dataset.cuentaDetalle);const p=E.receta.pasos[k];texto=b.hasAttribute('data-cuenta-detalle')?narrarPaso(E.receta,p):p.titulo+'. '+TonoSocarrat.explicar(p.texto);}
-    E.silencio=false;LS.set('socarrat:silencio',false);lector.decir(texto);
+    activarVoz();lector.decir(texto);
   });
 
   function guiaPrincipiante() {
@@ -763,11 +770,31 @@
   });
   lector.seleccionar(LS.get('socarrat:voz',''));
   const Voz={decir(texto,retraso){if(!E.silencio)lector.decir(texto,retraso);},callar(){lector.callar();}};
+
+  /**
+   * Activa la voz solicitada por el usuario y actualiza el control de cocina.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Utiliza el estado de silencio y su preferencia guardada.
+   >>> activarVoz()
+   */
+  function activarVoz(){
+    E.silencio=false;
+    LS.set('socarrat:silencio',false);
+    if(C&&!$('cocina').hidden)pintarCocina();
+  }
+
+  /**
+   * Actualiza el selector conservando una voz española o la alternativa del sistema.
+   * Generado por ChatGPT. Owner: Seachad - (FGV).
+   * @param {void} - Lee las voces disponibles y la selección persistida.
+   >>> prepararVoces()
+   */
   function prepararVoces(){
     const select=$('voz-espanola');if(!select)return;
     const voces=lector.listar(),preferida=LS.get('socarrat:voz','');
-    select.innerHTML='<option value="">Español · selección automática</option>'+voces.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
-    select.value=voces.some(v=>v.voiceURI===preferida)?preferida:'';
+    const sistema=window.VozEspanola.SISTEMA;
+    select.innerHTML='<option value="">Español · selección automática</option><option value="'+esc(sistema)+'">Español · voz del sistema</option>'+voces.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
+    select.value=preferida===sistema||voces.some(v=>v.voiceURI===preferida)?preferida:'';
     $('estado-voz').textContent=estadoVoz||(voces.length?'Se utilizará una voz en español.':'Pulsa «Cuéntamelo» para probar el sonido.');
   }
   try { speechSynthesis.addEventListener('voiceschanged',prepararVoces); } catch(e) { /* sin síntesis */ }
@@ -815,7 +842,11 @@
     }
     aplicar(inicio,true);
     abrirOverlay(); pedirWakeLock();
-    if (continuar) despachar('TICK');
+    if (continuar) {
+      const retomada=Nucleo.cocinaReducir(C,{tipo:'TICK',ahora:Date.now()});
+      aplicar(retomada,true);
+      if(!E.silencio&&C.estado!=='entreTandas'&&C.estado!=='terminado'&&!retomada.efectos.some(e=>e.tipo==='voz'))despachar('REPETIR_VOZ');
+    }
     try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignorar */ }
     clearInterval(intervalo);
     intervalo = setInterval(() => despachar('TICK'), 250);
@@ -1072,7 +1103,7 @@
     $('ck-guardar-cerrar').addEventListener('click', () => cerrarCocina());
     $('ck-anterior').addEventListener('click', () => despachar('ANTERIOR'));
     $('ck-siguiente-btn').addEventListener('click', () => despachar('SIGUIENTE'));
-    $('ck-voz').addEventListener('click', () => {E.silencio=false;LS.set('socarrat:silencio',false);despachar('REPETIR_VOZ');});
+    $('ck-voz').addEventListener('click', () => {activarVoz();despachar('REPETIR_VOZ');});
     $('ck-repetir-final').addEventListener('click',()=>despachar('REINICIAR_PASO'));
     $('ck-reset').addEventListener('click',()=>despachar('REINICIAR_PASO'));
     $('ck-mas').addEventListener('click', () => despachar('MAS_TIEMPO'));

@@ -108,3 +108,15 @@ La acción existente de Cloudflare requiere `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE
 El catálogo llega a 130 recetas con el redondo de Angus al horno en salsa de cebolla y zanahoria. La receta está pensada para piezas enteras de vacuno sin rellenar. El modo cocina espera la confirmación de la temperatura de cada pieza antes del reposo de 10 minutos. Se aplica el criterio de [USDA FSIS para asados de vacuno](https://ask.fsis.usda.gov/article/To-what-temperature-should-I-cook-beef) de alcanzar 63 °C en el centro y dejar reposar al menos 3 minutos.
 
 El buscador admite preguntas como «¿Cómo se cocinan los redondos de Angus?». Conserva los filtros y los términos del plato. Corrige erratas en títulos e ingredientes y mantiene la búsqueda exacta de etiquetas, evitando que «costillas» se confunda con «Castilla». Si no hay resultados, indica si los filtros ocultan coincidencias o si el texto tampoco coincide con el catálogo completo.
+
+## Versión 1.3.2 · 25/12/2026 · Recuperación de voz
+
+El usuario comunica que no oye la voz en Chrome en su iPhone. La salida audible de ese dispositivo sigue pendiente de confirmación; los eventos del navegador no permiten comprobarla desde el servidor.
+
+«Probar voz alternativa» está disponible en las recetas, en el modo cocina y junto al estado de lectura. Repite el último texto solicitando `es-ES` al sistema, sin fijar la voz que pudo fallar. La elección queda guardada como «Español · voz del sistema» y se puede cambiar en el selector. La selección automática continúa sin asignar voces enumeradas de otros idiomas. La alternativa no instala voces: si el sistema no dispone de español, puede fallar también.
+
+Todos los botones que solicitan voz desactivan el silencio guardado de Socarrat. Al continuar una cocina se narra el paso desde el mismo toque, respetando el silencio y las pausas entre tandas, y sin duplicar un aviso de tiempo cumplido. El reloj mantiene sus reglas anteriores.
+
+El motor ignora los eventos de locuciones antiguas antes de modificar temporizadores. Si una lectura no inicia en ocho segundos, cancela esa petición y permite recuperarla. «Parar voz» actualiza también el estado de la interfaz. La página de pruebas usa el mismo motor, incluida la reanudación de síntesis pausada, sin servicios de voz externos.
+
+Validación: sintaxis, 135 pruebas automatizadas (16 del motor de voz) y construcción de archivos públicos. Se comprobaron además cinco escenarios de integración con DOM y lector simulados: alternativa y silencio, continuación normal, continuación vencida sin duplicados, silencio conservado y pausa entre tandas. Estas comprobaciones no certifican la salida de audio del iPhone. Para confirmarla, usar `ayuda-voz.html#prueba` y comunicar si se oyen las notas, la voz seleccionada y la alternativa.
